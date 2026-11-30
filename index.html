@@ -354,6 +354,31 @@ input.note{width:190px;padding:5px 7px;border:1px solid var(--line);border-radiu
   #lvTbl tr.lrow.done{background:#fafafa}
   #lvTbl tr.here{box-shadow:0 0 0 2px var(--accent)}#lvTbl tr.here td{box-shadow:none!important}#lvTbl tr.here td.c-n,#lvTbl tr.here td.c-co,#lvTbl tr.here td.c-mc,#lvTbl tr.here td.c-ph,#lvTbl tr.here td.c-call,#lvTbl tr.here td.c-note,#lvTbl tr.here td.c-last{background:transparent!important}
 }
+/* ---- fuel prices ---- */
+.fhead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:6px 2px 14px;flex-wrap:wrap}.fhead h2{margin:0 0 3px;font-size:22px}.fhead p{margin:0;color:var(--muted);font-size:13.5px}
+.fweek{background:#fff;border:1px solid var(--line);border-radius:20px;padding:6px 12px;font-size:13px}
+.ftop{display:grid;grid-template-columns:1.2fr 1fr;gap:14px}.fgrid{display:grid;grid-template-columns:1.35fr 1fr;gap:14px;margin-top:14px}
+@media(max-width:900px){.ftop,.fgrid{grid-template-columns:1fr}}
+.fus,.fstate{padding:18px 20px}.flbl{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.fbig{font-size:22px;font-weight:700;margin:4px 0}.fbig b{font-size:46px;letter-spacing:-.02em}.fbig small{font-size:15px;color:var(--muted);font-weight:500;margin-left:3px}.fbig.sm b{font-size:34px}
+.fchg{font-size:13.5px;color:#475569;line-height:1.7}.up{color:#b91c1c;font-weight:700}.dn{color:#15803d;font-weight:700}
+#spark{width:100%;height:70px;margin-top:10px;display:block}.fnote{font-size:11.5px;color:var(--muted)}
+.fstate select{width:100%;height:44px;margin:8px 0 14px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;font-size:15px;background:#fff}
+.fsname{font-weight:700;font-size:16px}.fsnote{margin-top:8px;font-size:12.5px;color:var(--muted);background:#f8fafc;border-radius:8px;padding:8px 10px}
+.fmap{padding-bottom:14px}
+.tiles{display:grid;grid-template-columns:repeat(11,1fr);gap:4px;padding:14px 18px 6px}
+.tile{aspect-ratio:1;color:#fff!important;border:0;border-radius:7px;color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font:inherit;line-height:1.1;transition:transform .12s,box-shadow .12s;padding:0}
+.tile b{font-size:12px}.tile span{font-size:9.5px;opacity:.92}
+.tile:hover{transform:scale(1.08)}.tile.sel{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--brand);transform:scale(1.08);z-index:1}
+.legend{display:flex;align-items:center;gap:8px;justify-content:center;font-size:11.5px;color:var(--muted);margin-top:8px}.legend i{width:140px;height:8px;border-radius:4px;background:linear-gradient(90deg,hsl(145 58% 42%),hsl(72 58% 40%),hsl(0 58% 42%))}
+.rtbl{width:100%;border-collapse:collapse;font-size:13.5px}.rtbl th{text-align:left;font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;padding:10px 16px;border-bottom:1px solid var(--line)}
+.rtbl td{padding:11px 16px;border-bottom:1px solid #f1f5f9;cursor:pointer}.rtbl tr.sel td{background:#fff7e6}.rtbl .num{text-align:right;white-space:nowrap}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:middle}
+.fsrc{color:var(--muted);font-size:12px;margin:14px 2px}
+@media(max-width:600px){.tiles{gap:3px;padding:10px}.tile b{font-size:10px}.tile span{display:none}.rtbl td,.rtbl th{padding:9px 10px}.fbig b{font-size:38px}}
+
+.fwait{padding:40px;text-align:center;color:var(--muted)}
+
 /* ---- phone layout ---- */
 @media(max-width:760px){
   header{position:sticky;top:0;z-index:40;padding:10px 14px;align-items:center;gap:10px;border-bottom-width:3px}
@@ -365,7 +390,10 @@ input.note{width:190px;padding:5px 7px;border:1px solid var(--line);border-radiu
   /* tabs become an app-style bar at the bottom */
   header .seg{position:fixed;left:0;right:0;bottom:0;z-index:60;margin:0!important;gap:0;display:flex;background:#fff;border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(12,31,59,.08);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
   header .seg button{flex:1;flex-direction:column;justify-content:center;gap:3px;height:54px;padding:0 2px;border-radius:10px;background:transparent!important;color:#64748b;font-size:11px;font-weight:600}
-  header .seg button span:not(.badge){display:block!important;white-space:nowrap}
+  header .seg button span:not(.badge){display:none!important}
+  header .seg button::before{content:attr(data-m);order:2;white-space:nowrap}
+  header .seg button svg{order:1}
+  header .seg button .badge{order:3}
   header .seg button svg{width:20px;height:20px;opacity:1}
   header .seg button::after{display:none}
   header .seg button.on{color:var(--brand)}
@@ -449,7 +477,7 @@ input.note{width:190px;padding:5px 7px;border:1px solid var(--line);border-radiu
   <div class="mact"><button class="ghost" data-close>Cancel</button><button class="primary" id="saveOk">Save list</button></div></div></div>
 <header>
   <div class="brand"><img src="data:image/png;base64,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" alt="Zulu Logistics"><div><h1>Zulu Logistics <span style="color:var(--accent)">Leads Hunter</span></h1><p>New carrier authorities from FMCSA Motus, with company, phone, email, truck type and fleet size.</p></div></div>
-  <nav class="seg" aria-label="Views"><button id="tabFind" class="on"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v9H3zM14 9h4l3 3v3h-7z"/><circle cx="7" cy="17" r="1.8"/><circle cx="17" cy="17" r="1.8"/></svg><span>Find New Carriers</span></button><button id="tabLists"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg><span>My Lists</span> <b class="badge" id="listCount" hidden>0</b></button><button id="tabLook"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M6 16c.6-1.6 1.7-2.3 3-2.3s2.4.7 3 2.3M15 10h3M15 13h3"/></svg><span>Look up a Carrier</span></button><button id="tabAdmin" hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Usage</span></button></nav>
+  <nav class="seg" aria-label="Views"><button id="tabFind" data-m="Find" class="on"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v9H3zM14 9h4l3 3v3h-7z"/><circle cx="7" cy="17" r="1.8"/><circle cx="17" cy="17" r="1.8"/></svg><span>Find New Carriers</span></button><button id="tabLists" data-m="Lists"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg><span>My Lists</span> <b class="badge" id="listCount" hidden>0</b></button><button id="tabLook" data-m="Look up"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M6 16c.6-1.6 1.7-2.3 3-2.3s2.4.7 3 2.3M15 10h3M15 13h3"/></svg><span>Look up a Carrier</span></button><button id="tabFuel" data-m="Fuel"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 22V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v17M3 22h12M6 8h6M15 10h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V9l-3-3"/></svg><span>Fuel Prices</span></button><button id="tabAdmin" data-m="Usage" hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Usage</span></button></nav>
   <div class="who" id="who" hidden><button class="whoBtn" id="whoBtn" title="My Account" aria-label="My Account"><span class="av" id="whoAv"></span><span hidden><b id="whoName"></b><small id="whoMail"></small></span></button></div>
 </header>
 <main>
@@ -618,6 +646,13 @@ input.note{width:190px;padding:5px 7px;border:1px solid var(--line);border-radiu
       </div>
     </div>
   </div>
+</section>
+<section id="fuelView" hidden>
+  <div class="fhead">
+    <div><h2>Diesel prices</h2><p>On-highway diesel, dollars per gallon including taxes. EIA publishes new prices every Monday; Leads Hunter checks for them every day.</p></div>
+    <span class="fweek" id="fWeek">Loading…</span>
+  </div>
+  <div id="fBody"><div class="panel fwait">Getting this week’s diesel prices…</div></div>
 </section>
 <section id="adminView" hidden>
   <div class="lhead"><div><h2>Usage</h2><p>Only admins see this page. It shows how many people use Leads Hunter, not who they are.</p></div><button class="ghost sm" id="usRefresh">Refresh</button></div>
@@ -1146,7 +1181,7 @@ $('lkGo').onclick=lookup;
 getJSON(`${API}${CENSUS}.json?$select=count(*) as n`).then(r=>{const v=+r[0].n;if(v)$('recCount').textContent=(v/1e6).toFixed(1).replace(/\.0$/,'')+'M+'}).catch(()=>{}); $('lk').addEventListener('keydown',e=>{if(e.key==='Enter')lookup()});
 
 // ---- live update check (works when hosted on the web) ----
-const APP_VERSION='2026.11.30-1';
+const APP_VERSION='2026.11.30-2';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   xhrJSON('version.json?t='+Date.now(),10000).then(v=>{
@@ -1228,10 +1263,11 @@ function leave(){capInit();me=null;isAdmin=false;clearInterval(hb);LISTS=[];$('w
   $('aLoading').hidden=true;$('aForms').hidden=false;$('auth').hidden=false;$('inPass').value='';showView('findView');}
 
 // ---- views / tabs ----
-const VIEWS={tabFind:'findView',tabLists:'listsView',tabLook:'lookView',tabAdmin:'adminView'};
+const VIEWS={tabFind:'findView',tabLists:'listsView',tabLook:'lookView',tabFuel:'fuelView',tabAdmin:'adminView'};
 function showView(v){Object.entries(VIEWS).forEach(([t,s])=>{$(s).hidden=s!==v;$(t).className=s===v?'on':''});$('accountView').hidden=v!=='accountView';
   if(v==='listsView'){$('listView').hidden=true;$('listsHome').hidden=false;renderCards()}
-  if(v==='adminView') loadUsage();}
+  if(v==='adminView') loadUsage();
+  if(v==='fuelView') loadFuel();}
 Object.entries(VIEWS).forEach(([t,s])=>$(t).onclick=()=>showView(s));
 
 // ---- saved lists (IndexedDB, this browser) ----
@@ -1338,6 +1374,57 @@ $('acFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f
     const {data,error}=await sb.auth.updateUser({data:{avatar_url:url}});if(error)throw error;me=data.user;paintUser(me);toast('Photo updated')}
   catch(err){toast('Photo upload failed: '+friendly(err))}};
 $('acRm').onclick=async()=>{await sb.storage.from('avatars').remove([`${me.id}/avatar.webp`]);const {data,error}=await sb.auth.updateUser({data:{avatar_url:null}});if(error)return toast(friendly(error));me=data.user;paintUser(me);toast('Photo removed')};
+
+
+// ---- fuel prices (EIA weekly diesel, via our server function) ----
+const FREG={R1X:'CT ME MA NH RI VT',R1Y:'DE DC MD NJ NY PA',R1Z:'FL GA NC SC VA WV',R20:'IL IN IA KS KY MI MN MO NE ND SD OH OK TN WI',R30:'AL AR LA MS NM TX',R40:'CO ID MT UT WY',R5XCA:'AK AZ HI NV OR WA',SCA:'CA'};
+const FNAMES={AL:'Alabama',AK:'Alaska',AZ:'Arizona',AR:'Arkansas',CA:'California',CO:'Colorado',CT:'Connecticut',DE:'Delaware',DC:'District of Columbia',FL:'Florida',GA:'Georgia',HI:'Hawaii',ID:'Idaho',IL:'Illinois',IN:'Indiana',IA:'Iowa',KS:'Kansas',KY:'Kentucky',LA:'Louisiana',ME:'Maine',MD:'Maryland',MA:'Massachusetts',MI:'Michigan',MN:'Minnesota',MS:'Mississippi',MO:'Missouri',MT:'Montana',NE:'Nebraska',NV:'Nevada',NH:'New Hampshire',NJ:'New Jersey',NM:'New Mexico',NY:'New York',NC:'North Carolina',ND:'North Dakota',OH:'Ohio',OK:'Oklahoma',OR:'Oregon',PA:'Pennsylvania',RI:'Rhode Island',SC:'South Carolina',SD:'South Dakota',TN:'Tennessee',TX:'Texas',UT:'Utah',VT:'Vermont',VA:'Virginia',WA:'Washington',WV:'West Virginia',WI:'Wisconsin',WY:'Wyoming'};
+const FPOS={AK:[0,0],ME:[0,10],WI:[1,5],VT:[1,9],NH:[1,10],WA:[2,0],ID:[2,1],MT:[2,2],ND:[2,3],MN:[2,4],IL:[2,5],MI:[2,6],NY:[2,8],MA:[2,9],OR:[3,0],NV:[3,1],WY:[3,2],SD:[3,3],IA:[3,4],IN:[3,5],OH:[3,6],PA:[3,7],NJ:[3,8],CT:[3,9],RI:[3,10],CA:[4,0],UT:[4,1],CO:[4,2],NE:[4,3],MO:[4,4],KY:[4,5],WV:[4,6],VA:[4,7],MD:[4,8],DE:[4,9],AZ:[5,1],NM:[5,2],KS:[5,3],AR:[5,4],TN:[5,5],NC:[5,6],SC:[5,7],DC:[5,8],OK:[6,3],LA:[6,4],MS:[6,5],AL:[6,6],GA:[6,7],HI:[7,0],TX:[7,3],FL:[7,8]};
+const FST2R={};Object.entries(FREG).forEach(([r,s])=>s.split(' ').forEach(x=>FST2R[x]=r));
+let FUEL=null, fuelAt=0, fuelPick='TX';
+const fdate=p=>new Date(p+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+function fstats(series){const L=series[series.length-1],P=series[series.length-2];const t=new Date(L.period+'T12:00')-364*86400000;
+  let Y=null,best=1e15;series.forEach(x=>{const d=Math.abs(new Date(x.period+'T12:00')-t);if(d<best&&d<10*86400000){best=d;Y=x}});
+  return {p:L.value,wk:P?L.value-P.value:null,yr:Y?L.value-Y.value:null}}
+const fchg=v=>v==null?'<span class="muted">—</span>':`<span class="${v<0?'dn':'up'}">${v<0?'▼':'▲'} $${Math.abs(v).toFixed(3)}</span>`;
+async function loadFuel(){
+  if(FUEL&&Date.now()-fuelAt<30*60000)return renderFuel();
+  try{const {data,error}=await sb.functions.invoke('fuel',{method:'GET'});
+    if(error||!data||data.error)throw new Error((data&&data.error)||(error&&error.message)||'No data');
+    FUEL=data;fuelAt=Date.now();renderFuel();}
+  catch(e){$('fWeek').textContent='Not available';$('fBody').innerHTML=`<div class="panel fwait">Could not load diesel prices right now. Please try again in a few minutes.<br><span style="font-size:12px">${esc(e.message)}</span></div>`}}
+function renderFuel(){const A=FUEL.areas,us=A.NUS,S={};Object.keys(A).forEach(k=>S[k]=fstats(A[k].series));
+  const regs=Object.keys(FREG).filter(k=>A[k]);const prices=[...new Set(regs.map(k=>S[k].p))].sort((a,b)=>a-b);
+  const col=p=>{const t=prices.length>1?prices.indexOf(p)/(prices.length-1):0;return `hsl(${145-145*t} 58% ${t>.35&&t<.7?40:42}%)`};
+  $('fWeek').innerHTML=`Week of <b>${fdate(FUEL.week)}</b>`;
+  const tr=us.series.slice(-12).map(x=>x.value),mn=Math.min(...tr)-.05,mx=Math.max(...tr)+.05;
+  const pts=tr.map((v,i)=>`${(i/Math.max(1,tr.length-1)*296+2).toFixed(1)},${(66-(v-mn)/(mx-mn)*62).toFixed(1)}`).join(' ');
+  $('fBody').innerHTML=`<div class="ftop">
+    <div class="panel fus"><span class="flbl">U.S. average</span><div class="fbig">$<b>${S.NUS.p.toFixed(3)}</b><small>/gal</small></div>
+      <div class="fchg">${fchg(S.NUS.wk)} vs last week &nbsp;·&nbsp; ${fchg(S.NUS.yr)} vs last year</div>
+      <svg id="spark" viewBox="0 0 300 70" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="2.5" vector-effect="non-scaling-stroke"/><polygon points="2,70 ${pts} 298,70" fill="var(--accent)" opacity=".1"/></svg>
+      <span class="fnote">Last ${tr.length} weeks · ${fdate(us.series[us.series.length-tr.length].period)} to ${fdate(FUEL.week)}</span></div>
+    <div class="panel fstate"><span class="flbl">Pick a state</span><select id="stSel">${Object.keys(FNAMES).sort((a,b)=>FNAMES[a].localeCompare(FNAMES[b])).map(s=>`<option value="${s}">${FNAMES[s]}</option>`).join('')}</select><div class="fsres" id="stRes"></div></div>
+  </div>
+  <div class="fgrid">
+    <div class="panel fmap"><div class="panel-head"><div><h2>By state</h2><p>Each state shows its EIA region average. Colors rank regions from cheapest to priciest.</p></div></div>
+      <div class="tiles" id="tiles">${Object.entries(FPOS).map(([s,[r,c]])=>{const k=FST2R[s];if(!A[k])return '';const p=S[k].p;return `<button class="tile" data-s="${s}" style="grid-row:${r+1};grid-column:${c+1};background:${col(p)};color:#fff" title="${FNAMES[s]} · $${p.toFixed(3)}"><b style="color:#fff">${s}</b><span style="color:#fff">${p.toFixed(2)}</span></button>`}).join('')}</div>
+      <div class="legend"><span>Cheaper</span><i></i><span>Pricier</span></div></div>
+    <div class="panel freg"><div class="panel-head"><div><h2>By region</h2><p>This week vs last week and last year</p></div></div>
+      <table class="rtbl"><thead><tr><th>Region</th><th class="num">Price</th><th class="num">Week</th><th class="num">Year</th></tr></thead><tbody id="regBody">${regs.sort((a,b)=>S[a].p-S[b].p).map(k=>`<tr data-r="${k}"><td><span class="dot" style="background:${col(S[k].p)}"></span>${esc(A[k].name)}</td><td class="num"><b>$${S[k].p.toFixed(3)}</b></td><td class="num">${fchg(S[k].wk)}</td><td class="num">${fchg(S[k].yr)}</td></tr>`).join('')}</tbody></table></div>
+  </div>
+  <p class="fsrc">Source: U.S. Energy Information Administration (EIA), weekly retail on-highway diesel prices. EIA publishes diesel for regions and California, not for each state, so every state shows the average of its region.${FUEL.checked?` Last checked ${esc(when(new Date(FUEL.checked).getTime()))}.`:''}</p>`;
+  const pick=s=>{fuelPick=s;$('stSel').value=s;const k=FST2R[s],st=S[k];if(!st)return;
+    document.querySelectorAll('#tiles .tile').forEach(t=>t.classList.toggle('sel',t.dataset.s===s));
+    document.querySelectorAll('#regBody tr').forEach(t=>t.classList.toggle('sel',t.dataset.r===k));
+    const d=st.p-S.NUS.p;
+    $('stRes').innerHTML=`<div class="fsname">${FNAMES[s]}</div><div class="fbig sm">$<b>${st.p.toFixed(3)}</b><small>/gal</small></div>
+      <div class="fchg">${fchg(st.wk)} vs last week<br>${fchg(st.yr)} vs last year</div>
+      <div class="fsnote">${k==='SCA'?'California has its own EIA average.':`${esc(A[k].name)} region average`} · $${Math.abs(d).toFixed(2)} ${d>=0?'above':'below'} the U.S. average</div>`};
+  $('stSel').onchange=e=>pick(e.target.value);
+  $('tiles').onclick=e=>{const t=e.target.closest('.tile');if(t)pick(t.dataset.s)};
+  $('regBody').onclick=e=>{const t=e.target.closest('tr');if(t)pick(FREG[t.dataset.r].split(' ')[0])};
+  pick(fuelPick);}
 
 // ---- usage (admins) ----
 function bars(el,arr){const m=Math.max(1,...arr.map(x=>x.n));$(el).innerHTML=arr.map((x,i)=>`<div class="bcol${i===arr.length-1?' today':''}${(i%3===0||i===arr.length-1)&&i<arr.length-2||i===arr.length-1?'':' minor'}${x.n?'':' zero'}"><span class="bv">${x.n}</span><i style="height:${Math.max(3,x.n/m*100)}%"></i><span class="bl">${i===arr.length-1?'Today':new Date(x.d+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span></div>`).join('')}
