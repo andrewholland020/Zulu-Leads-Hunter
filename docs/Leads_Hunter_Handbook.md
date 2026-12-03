@@ -56,7 +56,7 @@ To add one: Supabase SQL editor → `insert into public.lh_admins(email) values 
 | BOC-3 | `6snj-ed7q` | Process agent |
 | Revocations | `wb4f-neki` | Warnings |
 
-**Known issue (Nov 2026):** FMCSA's Company Census answers very slowly (17–19 s) and returns "Too many requests" for our IP even with the token. The site detects this fast and uses the SMS census instead, so trucks and email still show. Very new carriers (added after the monthly SMS file) show name, phone and city only. The status line after each search says how many carriers came from which file.
+**How a search runs (since Dec 3, 2026):** leads appear in a few seconds from the fast files (SMS census, then Motus carrier for very new DOTs). The slow Company Census is then asked in the background (2 at a time); rows fill in with truck type, cargo, owner and cell as answers arrive. After 2 failed tries it stops and the status line says so. **Known issue:** since Nov 2026 the Company Census is often slow (17–19 s) or returns "Too many requests", so truck type and cargo may stay empty for some searches.
 
 ## 5. Accounts, privacy and safety
 

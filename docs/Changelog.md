@@ -2,6 +2,7 @@
 
 | Version | Date | Change |
 |---|---|---|
+| 2026.12.03-2 | Dec 3 | Faster search: leads appear in a few seconds from the fast FMCSA files (SMS census, Motus carrier); truck type, cargo, owner and cell phone are added from the Company Census in the background when it answers |
 | 2026.12.03-1 | Dec 3 | Fix "Auth session missing!" on password/name/photo change: expired sign-in is now detected and the person is sent to the sign-in screen with a clear message |
 | 2026.11.30-2 | Nov 30 | Fuel Prices tab (EIA weekly diesel via `fuel` server function); short tab names on phones |
 | 2026.11.30-1 | Nov 30 | SMS census (`kjg3-diqy`) as first backup when Company Census is busy, so trucks and email no longer show 0 |
