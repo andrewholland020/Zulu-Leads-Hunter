@@ -1029,12 +1029,15 @@ async function lookupName(val){
   const U=nm.toUpperCase().replace(/'/g,"''"), sel='$select=dot_number,legal_name,dba_name,phy_city,phy_state,status_code,power_units';
   const ssel='$select=dot_number,legal_name,dba_name,phy_city,phy_state,nbr_power_unit';
   const sm=r=>({...r,power_units:r.nbr_power_unit,status_code:'A'});
-  const [a,b,c,d,e]=await Promise.all([
+  const cP=Promise.all([
     getJSON(`${API}${CENSUS}.json?${sel}&$where=${encodeURIComponent(`starts_with(upper(legal_name),'${U}')`)}&$limit=40`,8000,1).catch(()=>[]),
     getJSON(`${API}${CENSUS}.json?${sel}&$where=${encodeURIComponent(`starts_with(upper(dba_name),'${U}')`)}&$limit=20`,8000,1).catch(()=>[]),
-    getJSON(`${API}${CENSUS}.json?${sel}&$q=${encodeURIComponent(nm)}&$limit=40`,8000,1).catch(()=>[]),
+    getJSON(`${API}${CENSUS}.json?${sel}&$q=${encodeURIComponent(nm)}&$limit=40`,8000,1).catch(()=>[])]);
+  const [d,e]=await Promise.all([
     getJSON(`${API}${SMS}.json?${ssel}&$where=${encodeURIComponent(`starts_with(legal_name,'${U}')`)}&$limit=40`,15000,2).then(x=>x.map(sm)).catch(()=>[]),
     getJSON(`${API}${SMS}.json?${ssel}&$where=${encodeURIComponent(`starts_with(dba_name,'${U}')`)}&$limit=20`,15000,2).then(x=>x.map(sm)).catch(()=>[])]);
+  // the slow company file gets a short extra moment (longer when the fast file found nothing)
+  const [a,b,c]=await Promise.race([cP,new Promise(r=>setTimeout(()=>r([[],[],[]]),(d.length||e.length)?1500:6000))]);
   const seen=new Map(); [...a,...b,...c,...d,...e].forEach(r=>{if(!seen.has(r.dot_number))seen.set(r.dot_number,r)});
   const words=nm.toUpperCase().split(' ');
   const score=r=>{const L=(r.legal_name||'').toUpperCase(),D=(r.dba_name||'').toUpperCase();let s=0;
@@ -1233,7 +1236,7 @@ $('lkGo').onclick=lookup;
 getJSON(`${API}${CENSUS}.json?$select=count(*) as n`).then(r=>{const v=+r[0].n;if(v)$('recCount').textContent=(v/1e6).toFixed(1).replace(/\.0$/,'')+'M+'}).catch(()=>{}); $('lk').addEventListener('keydown',e=>{if(e.key==='Enter')lookup()});
 
 // ---- live update check (works when hosted on the web) ----
-const APP_VERSION='2026.12.03-3';
+const APP_VERSION='2026.12.03-4';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   xhrJSON('version.json?t='+Date.now(),10000).then(v=>{
