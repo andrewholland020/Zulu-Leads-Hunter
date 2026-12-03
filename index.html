@@ -364,6 +364,9 @@ input.note{width:190px;padding:5px 7px;border:1px solid var(--line);border-radiu
 .mailbox textarea{display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:13.5px;resize:vertical}
 .mailact{flex-wrap:wrap;gap:8px}.mailact button{padding:8px 14px!important;font-size:13.5px!important;height:auto!important;border-radius:9px}
 @media(max-width:760px){tr.lrow .c-ph .mailbtn{margin:6px 0 0;padding:6px 12px;font-size:13px}.mailact button{flex:1 1 45%}}
+.tplcard{margin-top:14px}.tplcard textarea{display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:13.5px;resize:vertical}
+.phs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:var(--muted)}.phs button{border:1px solid var(--line);background:#f8fafc;border-radius:20px;padding:3px 10px;font:inherit;font-size:12px;cursor:pointer;color:var(--ink)}.phs button:hover{border-color:var(--accent)}
+.tprev{margin-top:12px;border:1px dashed var(--line);border-radius:10px;padding:14px;background:#fafbfc;white-space:pre-wrap;font-size:13.5px}.tprev b{display:block;margin-bottom:8px}
 /* ---- fuel prices ---- */
 .fhead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:6px 2px 14px;flex-wrap:wrap}.fhead h2{margin:0 0 3px;font-size:22px}.fhead p{margin:0;color:var(--muted);font-size:13.5px}
 .fweek{background:#fff;border:1px solid var(--line);border-radius:20px;padding:6px 12px;font-size:13px}
@@ -488,7 +491,7 @@ input.note{width:190px;padding:5px 7px;border:1px solid var(--line);border-radiu
   <p class="muted msmall">The email goes from <b>your own email account</b>, so replies come straight to you. Leads Hunter never sends it for you.</p>
   <label class="lf">Subject<input id="mSub"></label>
   <label class="lf">Message<textarea id="mBody" rows="10"></textarea></label>
-  <p class="muted msmall">You can use {company}, {owner}, {mc}, {dot}, {my_name}, {my_email}. Your changes are kept as your template on this computer. <a id="mReset">Reset to default</a></p>
+  <p class="muted msmall">Changes here are only for this email. To change it for every carrier, edit <a id="mReset">your email template</a> in My Account.</p>
   <div class="mact mailact">
     <button class="ghost" data-close>Cancel</button>
     <button class="ghost" id="mCopy">Copy text</button>
@@ -672,6 +675,17 @@ input.note{width:190px;padding:5px 7px;border:1px solid var(--line);border-radiu
       </div>
     </div>
   </div>
+  <div class="panel acard tplcard">
+    <h3>Email template</h3>
+    <p class="muted acsm">Write your email once. Every “✉ Email” you send to a carrier uses it, filled in with that carrier’s details. Saved to your account, so it works on any computer or phone.</p>
+    <label class="lf">Subject<input id="tSub" maxlength="200"></label>
+    <label class="lf">Message<textarea id="tBody" rows="11" maxlength="5000"></textarea></label>
+    <div class="phs">Insert: <button type="button" data-ph="{company}">Company</button><button type="button" data-ph="{owner}">Owner first name</button><button type="button" data-ph="{mc}">MC</button><button type="button" data-ph="{dot}">DOT</button><button type="button" data-ph="{my_name}">My name</button><button type="button" data-ph="{my_email}">My email</button></div>
+    <div class="cact" style="margin-top:12px"><button class="primary sm" id="tSave">Save template</button><button class="ghost sm" id="tPrev">Preview</button><button class="ghost sm" id="tReset">Reset to default</button></div>
+    <p class="acmsg" id="tMsg"></p>
+    <div class="tprev" id="tPreview" hidden></div>
+  </div>
+
 </section>
 <section id="fuelView" hidden>
   <div class="fhead">
@@ -1264,7 +1278,7 @@ $('lkGo').onclick=lookup;
 getJSON(`${API}${CENSUS}.json?$select=count(*) as n`).then(r=>{const v=+r[0].n;if(v)$('recCount').textContent=(v/1e6).toFixed(1).replace(/\.0$/,'')+'M+'}).catch(()=>{}); $('lk').addEventListener('keydown',e=>{if(e.key==='Enter')lookup()});
 
 // ---- live update check (works when hosted on the web) ----
-const APP_VERSION='2026.12.03-7';
+const APP_VERSION='2026.12.03-8';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   xhrJSON('version.json?t='+Date.now(),10000).then(v=>{
@@ -1479,7 +1493,7 @@ function paintUser(u){const md=u.user_metadata||{};const nm=md.full_name||u.emai
   $('acLast').textContent=u.last_sign_in_at?when(new Date(u.last_sign_in_at).getTime()):'—';
 }
 const amsg=(id,t,ok)=>{$(id).textContent=t;$(id).className='acmsg '+(ok?'ok':'err')};
-$('whoBtn').onclick=()=>showView('accountView');
+$('whoBtn').onclick=()=>{showView('accountView');paintTpl()};
 $('acNameSave').onclick=async()=>{const n=$('acName').value.trim();if(!n)return toast('Type your name first');
   if(!await ensureSession())return;const {data,error}=await sb.auth.updateUser({data:{full_name:n}});if(error)return toast(friendly(error));me=data.user;paintUser(me);toast('Name saved')};
 $('acPwSave').onclick=async()=>{const a=$('acPw1').value,b=$('acPw2').value;
@@ -1556,7 +1570,8 @@ function renderFuel(){const A=FUEL.areas,us=A.NUS,S={};Object.keys(A).forEach(k=
 const MAIL_DEF={sub:'Dispatch services for {company} ({mc})',
  body:'Hi {owner},\n\nCongratulations on your new authority ({mc})! My name is {my_name} and I work with Zulu Logistics, a truck dispatch company.\n\nWe help new carriers stay loaded with good-paying freight. We find the loads, negotiate the rates and handle the broker paperwork, so you can focus on driving.\n\nDo you have 5 minutes this week for a quick call?\n\nThanks,\n{my_name}\nZulu Logistics\n{my_email}'};
 const mailKey=()=>'lhMailTpl:'+(me?me.id:'');
-const getTpl=()=>{try{return {...MAIL_DEF,...JSON.parse(localStorage.getItem(mailKey())||'{}')}}catch(e){return {...MAIL_DEF}}};
+const getTpl=()=>{const m=me&&me.user_metadata&&me.user_metadata.mail_tpl;if(m&&m.sub!=null)return {...MAIL_DEF,...m};
+  try{return {...MAIL_DEF,...JSON.parse(localStorage.getItem(mailKey())||'{}')}}catch(e){return {...MAIL_DEF}}};
 const tcase=s=>String(s||'').toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()).replace(/\b(Llc|Inc|Llp|Lp|Ltd|Usa|Dba|Pllc)\b/g,w=>w.toUpperCase());
 let MAILTO=null;
 function fill(t,v){return t.replace(/\{(company|owner|mc|dot|my_name|my_email)\}/g,(_,k)=>v[k]||'')}
@@ -1569,7 +1584,7 @@ function openMail(b){if(!me)return;const nm=(me.user_metadata&&me.user_metadata.
   $('mailModal').hidden=false;}
 document.addEventListener('click',e=>{const b=e.target.closest('.mailbtn');if(!b)return;e.preventDefault();e.stopPropagation();openMail(b)},true);
 // keep the user's edits as their template (names put back as placeholders)
-function saveTpl(){if(!MAILTO)return;const back=x=>{let o=x;Object.entries(MAILTO.v).forEach(([k,val])=>{if(val&&String(val).length>2)o=o.split(val).join('{'+k+'}')});return o};
+function saveTpl(){return;if(!MAILTO)return;const back=x=>{let o=x;Object.entries(MAILTO.v).forEach(([k,val])=>{if(val&&String(val).length>2)o=o.split(val).join('{'+k+'}')});return o};
   const t={sub:back($('mSub').value),body:back($('mBody').value)};try{localStorage.setItem(mailKey(),JSON.stringify(t))}catch(e){}}
 function sent(){saveTpl();const k=MAILTO.to.toLowerCase();EMAILED[k]=Date.now();try{localStorage.setItem('lhEmailed',JSON.stringify(EMAILED))}catch(e){}
   document.querySelectorAll('.mailbtn').forEach(x=>{if(x.dataset.to.toLowerCase()===k&&!x.querySelector('.sent'))x.insertAdjacentHTML('beforeend',' <span class="sent">· sent</span>')});
@@ -1579,7 +1594,19 @@ $('mGmail').onclick=()=>{window.open(`https://mail.google.com/mail/?view=cm&fs=1
 $('mOutlook').onclick=()=>{window.open(`https://outlook.live.com/mail/0/deeplink/compose?to=${enc(MAILTO.to)}&subject=${enc($('mSub').value)}&body=${enc($('mBody').value)}`,'_blank','noopener');sent()};
 $('mApp').onclick=()=>{location.href=`mailto:${MAILTO.to}?subject=${enc($('mSub').value)}&body=${enc($('mBody').value)}`;sent()};
 $('mCopy').onclick=async()=>{const t=`To: ${MAILTO.to}\nSubject: ${$('mSub').value}\n\n${$('mBody').value}`;try{await navigator.clipboard.writeText(t)}catch(e){}saveTpl();toast('Email text copied')};
-$('mReset').onclick=()=>{try{localStorage.removeItem(mailKey())}catch(e){}$('mSub').value=fill(MAIL_DEF.sub,MAILTO.v);$('mBody').value=fill(MAIL_DEF.body,MAILTO.v);toast('Template reset')};
+$('mReset').onclick=()=>{$('mailModal').hidden=true;showView('accountView');setTimeout(()=>$('tSub').scrollIntoView({block:'center'}),50)};
+// ---- email template editor (My Account) ----
+function paintTpl(){const t=getTpl();$('tSub').value=t.sub;$('tBody').value=t.body;$('tPreview').hidden=true;$('tMsg').textContent=''}
+let lastField='tBody';['tSub','tBody'].forEach(id=>$(id).addEventListener('focus',()=>lastField=id));
+document.querySelectorAll('[data-ph]').forEach(b=>b.onclick=()=>{const el=$(lastField);const a=el.selectionStart??el.value.length,z=el.selectionEnd??a;
+  el.value=el.value.slice(0,a)+b.dataset.ph+el.value.slice(z);el.focus();el.selectionStart=el.selectionEnd=a+b.dataset.ph.length});
+$('tPrev').onclick=()=>{const nm=(me.user_metadata&&me.user_metadata.full_name)||me.email.split('@')[0];
+  const v={company:'Summit Road Transport LLC',owner:'James',mc:'MC1234567',dot:'4567890',my_name:nm,my_email:me.email};
+  $('tPreview').innerHTML=`<b>${esc(fill($('tSub').value,v))}</b>${esc(fill($('tBody').value,v))}`;$('tPreview').hidden=false};
+$('tSave').onclick=async()=>{const sub=$('tSub').value.trim(),body=$('tBody').value.trim();if(!sub||!body)return amsg('tMsg','Write a subject and a message first.');
+  amsg('tMsg','Saving…',true);if(!await ensureSession())return;const {data,error}=await sb.auth.updateUser({data:{mail_tpl:{sub,body}}});
+  if(error)return amsg('tMsg',friendly(error));me=data.user;amsg('tMsg','Template saved. Every email to a carrier will use it.',true)};
+$('tReset').onclick=()=>{$('tSub').value=MAIL_DEF.sub;$('tBody').value=MAIL_DEF.body;amsg('tMsg','Default text is back. Click Save template to keep it.',true)};
 document.querySelectorAll('#mailModal [data-close]').forEach(b=>b.onclick=()=>{saveTpl();$('mailModal').hidden=true});
 
 // ---- usage (admins) ----
