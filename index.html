@@ -676,7 +676,7 @@ const CALL=['Not Called','No Answer','Voicemail','Call Back','Interested','Not I
 const CN={genfreight:'General Freight',household:'Household Goods',metalsheet:'Metal/Coils',motoveh:'Motor Vehicles',drivetow:'Driveaway/Towaway',logpole:'Logs/Poles/Lumber',bldgmat:'Building Materials',mobilehome:'Mobile Homes',machlrg:'Machinery/Large Objects',produce:'Fresh Produce',liqgas:'Liquids/Gases',intermodal:'Intermodal Containers',passengers:'Passengers',oilfield:'Oilfield Equipment',livestock:'Livestock',grainfeed:'Grain/Feed/Hay',coalcoke:'Coal/Coke',meat:'Meat',garbage:'Garbage/Refuse',usmail:'US Mail',chem:'Chemicals',drybulk:'Dry Bulk',coldfood:'Refrigerated Food',beverages:'Beverages',paperprod:'Paper Products',utility:'Utilities',farmsupp:'Farm Supplies',construct:'Construction',waterwell:'Water Well',cargoothr:'Other'};
 const US_STATES=new Set('AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY PR'.split(' '));
 const $=id=>document.getElementById(id);
-let DATA=[], sortKey='size', sortDir=1; const PAGE=300; let shown=PAGE;
+let DATA=[], RUN_ID=0, sortKey='size', sortDir=1; const PAGE=300; let shown=PAGE;
 
 // call status memory (this browser only)
 let memory={}; try{memory=JSON.parse(localStorage.getItem('motusCallStatus')||'{}')}catch(e){}
@@ -820,11 +820,13 @@ async function run(){
     const census={}, latest={}; let done=0; const failed=[];
     const need=dots.filter(d=>{if(CC[d]){census[d]=CC[d];return false}return true});
     const tasks=[];
-    for(let i=0;i<need.length;i+=200) tasks.push({k:'c',ids:need.slice(i,i+200)});
+    // Fast first pass: the monthly SMS census and the Motus carrier file answer in about a second.
+    // FMCSA's main company file (slow and often busy) is added afterwards in the background.
+    for(let i=0;i<need.length;i+=200) tasks.push({k:'b',ids:need.slice(i,i+200)});
     const recentRange=(new Date()-new Date(+f.slice(0,4),+f.slice(4,6)-1,+f.slice(6,8)))/86400000<=45;
     if(recentRange) tasks.unshift({k:'all',ids:[]}); else for(let i=0;i<dockets.length;i+=200) tasks.push({k:'s',ids:dockets.slice(i,i+200)});
     const total=Math.max(1,need.length+(recentRange?0:dockets.length));
-    let censusBlocked=0;
+    let censusBlocked=0; const myRun=++RUN_ID;
     const fillBackup=async ids=>{
       try{const sm=await getJSON(`${API}${SMS}.json?$select=${SMS_FIELDS}&$limit=2000&$where=${encodeURIComponent(`dot_number in(${ids.map(d=>`'${d}'`).join(',')})`)}`,20000,2);
         sm.forEach(r=>{if(!census[r.dot_number]||census[r.dot_number]._backup)census[r.dot_number]=fromSMS(r)});}catch(e){}
@@ -837,13 +839,6 @@ async function run(){
         if(r.bus_city)o.phy_city=r.bus_city; if(r.bus_state_code)o.phy_state=r.bus_state_code;
         census[d]=o;});
     };
-    if(need.length){
-      // one quick check: is FMCSA's company file answering right now? If not, go straight to the backup file.
-      try{ await getJSON(`${API}${CENSUS}.json?$select=dot_number&$limit=50&$where=${encodeURIComponent(`dot_number in(${need.slice(0,25).map(d=>`'${d}'`).join(',')})`)}`,6000,2); }
-      catch(e){ { censusBlocked=2;
-        for(let i=tasks.length-1;i>=0;i--) if(tasks[i].k==='c') tasks.splice(i,1);
-        for(let i=0;i<need.length;i+=200) tasks.push({k:'b',ids:need.slice(i,i+200)}); } }
-    }
     const keep=r=>{const L=latest[r.docket_number]; if(!L||r.status_change_date>L.status_change_date) latest[r.docket_number]=r};
     const fetchTask=async tk=>{
       const list=tk.ids.map(d=>`'${d}'`).join(',');
@@ -882,7 +877,7 @@ async function run(){
     onThrottle=null;
     const nowNoon=new Date(); nowNoon.setHours(12,0,0,0);
     const ageOf=s=>Math.round((nowNoon-new Date(+s.slice(0,4),+s.slice(4,6)-1,+s.slice(6,8),12))/86400000);
-    let all=auth.map(a=>{
+    const mkRow=a=>{
       const c=census[a.usdot_number]||{}; const veh=vehicle(c), lk=likely(c);
       const size=veh.pu===1?'1 truck':veh.pu>=2&&veh.pu<=5?'2-5 trucks':veh.pu>=6?'6+ trucks':'0 / not listed';
       const cell=c.cell_phone&&c.cell_phone!==c.phone?phone(c.cell_phone):'';
@@ -892,7 +887,8 @@ async function run(){
         vtype:veh.v,equip:lk.equip,cargo:lk.cargo,size,found:!!c.dot_number,age:ageOf(a.status_change_date),
         now:(L=>L?L.op_auth_status:'Unknown')(latest[a.docket_number]),
         nowWhy:(L=>L&&L.status_change_date>a.status_change_date?`${L.reason} (${fd(L.status_change_date)})`:'')(latest[a.docket_number])};
-    });
+    };
+    let all=auth.map(mkRow);
     const inactive=all.filter(d=>d.now!=='Active'&&d.now!=='Unknown').length;
     DATA=$('activeOnly').checked?all.filter(d=>d.now==='Active'||d.now==='Unknown'):all;
     status('Building the list…'); await new Promise(r=>setTimeout(r,30));
@@ -900,7 +896,29 @@ async function run(){
     const miss=DATA.filter(d=>!d.found).length;
     const bk=(smsN?` FMCSA's main company file was busy, so ${smsN} carriers use FMCSA's monthly census for trucks, drivers and email (truck type and cargo are not in that file).`:'')+(backup?` ${backup} very new carriers are not in it yet and show name, phone and city only.`:'');
     const old=f<ymd(MOTUS_START)?' Note: grants before June 2026 come from records FMCSA carried over into Motus, so older periods can be less complete than recent ones.':'';
-    status(`Done: ${DATA.length} authorities found${inactive?` (${inactive} no longer active ${$('activeOnly').checked?'were removed':'are marked Inactive'})`:''}${miss?`, ${miss} without company details${failed.length?' (FMCSA did not answer for some — click Find carriers again to retry)':' yet (very new registrations)'}`:''}.`+bk+old);
+    const doneMsg=`Done: ${DATA.length} authorities found${inactive?` (${inactive} no longer active ${$('activeOnly').checked?'were removed':'are marked Inactive'})`:''}${miss?`, ${miss} without company details${failed.length?' (FMCSA did not answer for some — click Find carriers again to retry)':' yet (very new registrations)'}`:''}.`+old; status(doneMsg+bk);
+    // Background: add truck type, cargo, owner, cell phone and email from FMCSA's main company file.
+    const enrich=dots.filter(d=>!census[d]||census[d]._sms||census[d]._backup);
+    if(enrich.length){
+      const ch=[];for(let i=0;i<enrich.length;i+=150)ch.push(enrich.slice(i,i+150));
+      const tot=ch.length;let ok=0,fails=0,stop=false,lastPaint=0,dirty=false;
+      const paint=(force)=>{if(myRun!==RUN_ID||!dirty)return;const now=Date.now();
+        const busy=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#tbl');
+        if(!force&&(now-lastPaint<2500||busy))return;lastPaint=now;dirty=false;
+        all=auth.map(mkRow);DATA=$('activeOnly').checked?all.filter(d=>d.now==='Active'||d.now==='Unknown'):all;
+        const y=$('tw').scrollTop;render();$('tw').scrollTop=y;};
+      const note=()=>{if(myRun!==RUN_ID)return;status(doneMsg+(stop?bk+' Search again later to add truck type and cargo.':` Adding truck type and cargo from FMCSA's main company file… ${Math.round(ok/tot*100)}% (you can start calling now)`))};
+      note();
+      const bg=async()=>{while(ch.length&&!stop&&myRun===RUN_ID){const ids=ch.shift();
+        try{const rows=await getJSON(`${API}${CENSUS}.json?$select=${CENSUS_FIELDS}&$limit=2000&$where=${encodeURIComponent(`dot_number in(${ids.map(d=>`'${d}'`).join(',')})`)}`,25000,1);
+          if(myRun!==RUN_ID)return; rows.forEach(r=>{census[r.dot_number]=r;CC[r.dot_number]=r;ccDirty=true});ok++;fails=0;dirty=true;paint(false);}
+        catch(e){fails++;if(fails>=2)stop=true;else ch.push(ids);}
+        note();}};
+      Promise.all([bg(),bg()]).then(()=>{if(myRun!==RUN_ID)return;ccSave();paint(true);
+        if(!stop){const sm2=dots.filter(d=>census[d]&&census[d]._sms).length,bk2=dots.filter(d=>census[d]&&census[d]._backup).length;
+          const miss2=DATA.filter(d=>!d.found).length;
+          status(doneMsg.replace(/, \d+ without company details[^.]*\./,miss2?`, ${miss2} without company details yet (very new registrations).`:'.')+(sm2||bk2?` ${sm2+bk2} carriers are not in FMCSA's main company file yet, so they show what the backup files have.`:' Truck type and cargo added for every carrier.'))}});
+    }
   }catch(e){status('Could not reach FMCSA data ('+e.message+'). If this page is open inside a Claude preview, download the file and open it directly in Chrome. Otherwise check the internet connection, or try a Chrome Incognito window (an extension may be blocking it).',true)}
   $('go').disabled=false;
 }
@@ -1181,7 +1199,7 @@ $('lkGo').onclick=lookup;
 getJSON(`${API}${CENSUS}.json?$select=count(*) as n`).then(r=>{const v=+r[0].n;if(v)$('recCount').textContent=(v/1e6).toFixed(1).replace(/\.0$/,'')+'M+'}).catch(()=>{}); $('lk').addEventListener('keydown',e=>{if(e.key==='Enter')lookup()});
 
 // ---- live update check (works when hosted on the web) ----
-const APP_VERSION='2026.12.03-1';
+const APP_VERSION='2026.12.03-2';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   xhrJSON('version.json?t='+Date.now(),10000).then(v=>{
