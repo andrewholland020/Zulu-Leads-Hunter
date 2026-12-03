@@ -604,7 +604,7 @@ input.note{width:190px;padding:5px 7px;border:1px solid var(--line);border-radiu
       <div class="lvhead">
         <button class="ghost sm" id="backLists">← My Lists</button>
         <div class="lvtitle"><h2 id="lvName"></h2><p id="lvMeta"></p></div>
-        <div class="actions"><button class="primary sm" id="contBtn">▶ Continue where I left off</button><button class="ghost sm" id="lvExport">Export Excel</button></div>
+        <div class="actions"><button class="primary sm" id="contBtn">▶ Continue where I left off</button><button class="ghost sm" id="lvSave">💾 Save progress</button><button class="ghost sm" id="lvExport">Export Excel</button></div>
       </div>
       <div class="pbar"><i id="lvBar"></i></div><div class="pnums" id="lvNums"></div>
       <div class="chips" id="lvChips"></div>
@@ -1005,7 +1005,7 @@ $('fAge').addEventListener('change',()=>{$('fAgeCustom').hidden=$('fAge').value!
 ['fAgeMin','fAgeMax'].forEach(id=>$(id).addEventListener('input',()=>{shown=PAGE;render()}));
 ['q','fState','fSize','fType','fEquip','fCall','fUS','fAge'].forEach(id=>$(id).addEventListener(id==='q'?'input':'change',()=>{shown=PAGE;render()}));
 $('tbl').addEventListener('click',e=>{const th=e.target.closest('th'); if(!th||!th.dataset.k) return; const k=th.dataset.k; sortDir=k===sortKey?-sortDir:1; sortKey=k; render()});
-$('tbl').addEventListener('change',e=>{const s=e.target.closest('select[data-dot]'); if(!s) return; memory[s.dataset.dot]=s.value; saveMem(); render()});
+$('tbl').addEventListener('change',e=>{const s=e.target.closest('select[data-dot]'); if(!s) return; memory[s.dataset.dot]=s.value; saveMem(); if(window.lhMarkInLists)lhMarkInLists(s.dataset.dot,s.value); render()});
 
 // tabs
 
@@ -1236,7 +1236,7 @@ $('lkGo').onclick=lookup;
 getJSON(`${API}${CENSUS}.json?$select=count(*) as n`).then(r=>{const v=+r[0].n;if(v)$('recCount').textContent=(v/1e6).toFixed(1).replace(/\.0$/,'')+'M+'}).catch(()=>{}); $('lk').addEventListener('keydown',e=>{if(e.key==='Enter')lookup()});
 
 // ---- live update check (works when hosted on the web) ----
-const APP_VERSION='2026.12.03-4';
+const APP_VERSION='2026.12.03-5';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   xhrJSON('version.json?t='+Date.now(),10000).then(v=>{
@@ -1342,9 +1342,19 @@ let LISTS=[], cur=null;
 const db=()=>new Promise((res,rej)=>{const r=indexedDB.open('leadsHunter',1);r.onupgradeneeded=()=>r.result.createObjectStore('lists',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
 const tx=async(mode,fn)=>{const d=await db();return new Promise((res,rej)=>{const t=d.transaction('lists',mode);const q=fn(t.objectStore('lists'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})};
 async function loadLists(){try{const all=await tx('readonly',s=>s.getAll());LISTS=(all||[]).filter(l=>l.owner===me.id).sort((a,b)=>b.created-a.created)}catch(e){LISTS=[]}
+  LISTS.forEach(l=>{if(syncFromMemory(l))persist(l,true)});
   $('listCount').textContent=LISTS.length;$('listCount').hidden=!LISTS.length;}
 const saveTimers={};
 function persist(l,now){clearTimeout(saveTimers[l.id]);const go=()=>tx('readwrite',s=>s.put(l)).catch(()=>toast('Could not save on this computer (storage full?)'));if(now)return go();saveTimers[l.id]=setTimeout(go,400)}
+// Where to continue: the first not-called lead after the last one worked on (wraps to the top if needed)
+function nextIdx(l){const L=l.leads,p=Number.isInteger(l.pos)?l.pos:-1;
+  for(let i=p+1;i<L.length;i++) if(L[i].status==='Not Called') return i;
+  return L.findIndex(x=>x.status==='Not Called');}
+// Calls made on the Find New Carriers table also count in saved lists that contain the same carrier
+function syncFromMemory(l){let ch=false;l.leads.forEach((d,i)=>{const m=memory[d.dot];
+  if(m&&m!==d.status&&d.status==='Not Called'){d.status=m;ch=true;if(!Number.isInteger(l.pos)||i>l.pos)l.pos=i;}});return ch;}
+function markInLists(dot,status){const now=Date.now();LISTS.forEach(l=>{let ch=false;l.leads.forEach((d,i)=>{if(d.dot===dot&&d.status!==status){d.status=status;d.last=now;l.worked=now;l.pos=i;ch=true}});if(ch)persist(l,true)});}
+window.lhMarkInLists=markInLists;
 const when=t=>{if(!t)return '—';const d=new Date(t),n=new Date();const tm=d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
   if(d.toDateString()===n.toDateString())return 'Today '+tm;const y=new Date(n);y.setDate(n.getDate()-1);if(d.toDateString()===y.toDateString())return 'Yesterday '+tm;
   return d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+', '+tm};
@@ -1370,6 +1380,7 @@ function renderCards(){
    <p class="muted" style="margin:2px 0 12px;font-size:13px">${esc(l.src)} · last worked ${l.worked?esc(when(l.worked)):'not started'}</p>
    <div class="pbar"><i style="width:${s.pct}%"></i></div><div class="pnums"><b>${s.called.toLocaleString()} of ${s.total.toLocaleString()} called</b><span>${s.pct}% · ${(s.total-s.called).toLocaleString()} left</span></div>
    <div class="chips">${chipRow(s.c)||'<span class="muted" style="font-size:12.5px">No calls yet</span>'}</div>
+   ${s.called&&nextIdx(l)>=0?`<p class="muted" style="font-size:12.5px;margin:0 0 10px">Next up: lead #${(nextIdx(l)+1).toLocaleString()}</p>`:''}
    <div class="cact"><button class="primary sm" data-cont="${i}">▶ ${s.called?'Continue calling':'Start calling'}</button><button class="ghost sm" data-open="${i}">Open list</button><button class="ghost sm" data-exp="${i}">Export Excel</button><button class="ghost sm" data-del="${i}">Delete</button></div></div>`}).join('')
    :'<div class="empty">No saved lists yet. Run a search on <b>Find New Carriers</b> and click <b>Save list</b>.</div>';
 }
@@ -1382,7 +1393,8 @@ $('lvFilter').innerHTML='<option value="">All leads</option>'+CALL.map(c=>`<opti
 let lvShown=200;
 function openList(i,jump){cur=LISTS[i];$('listsHome').hidden=true;$('listView').hidden=false;$('lvName').textContent=cur.name;
   $('lvMeta').textContent=`Saved ${when(cur.created)} · ${cur.src} · ${cur.leads.length.toLocaleString()} leads`;$('lvFilter').value='';$('lvQ').value='';
-  const f=cur.leads.findIndex(x=>x.status==='Not Called');lvShown=Math.max(200,f+50);renderList();if(jump)setTimeout(()=>jumpTo(f),50)}
+  if(syncFromMemory(cur))persist(cur,true);
+  const f=nextIdx(cur);lvShown=Math.max(200,f+50);renderList();if(jump)setTimeout(()=>jumpTo(f),50)}
 function renderStats(){const s=stats(cur.leads);$('lvBar').style.width=s.pct+'%';
   $('lvNums').innerHTML=`<b>${s.called.toLocaleString()} of ${s.total.toLocaleString()} called</b><span>${s.pct}% done · ${(s.total-s.called).toLocaleString()} left</span>`;$('lvChips').innerHTML=chipRow(s.c)}
 function renderList(){renderStats();const F=$('lvFilter').value,q=$('lvQ').value.trim().toLowerCase();
@@ -1398,12 +1410,19 @@ function renderList(){renderStats();const F=$('lvFilter').value,q=$('lvQ').value
 function jumpTo(i){if(i<0)return toast('Every lead in this list has been called 🎉');const r=$('lv'+i);if(!r)return;
   $('lvWrap').scrollTop=r.offsetTop-60;r.classList.add('here');r.scrollIntoView({block:'center'});toast(`Continuing at lead #${(i+1).toLocaleString()}`)}
 $('lvBody').addEventListener('change',e=>{const s=e.target.closest('select[data-i]');if(!s)return;const d=cur.leads[+s.dataset.i];
-  d.status=s.value;d.last=Date.now();cur.worked=d.last;memory[d.dot]=d.status;saveMem();
-  const row=s.closest('tr');row.classList.toggle('done',d.status!=='Not Called');row.lastElementChild.textContent=when(d.last);renderStats();persist(cur)});
+  d.status=s.value;d.last=Date.now();cur.worked=d.last;cur.pos=+s.dataset.i;memory[d.dot]=d.status;saveMem();
+  const row=s.closest('tr');row.classList.toggle('done',d.status!=='Not Called');row.lastElementChild.textContent=when(d.last);renderStats();persist(cur,true);
+  LISTS.forEach(l=>{if(l!==cur)l.leads.forEach(x=>{if(x.dot===d.dot&&x.status!==d.status){x.status=d.status;x.last=d.last;persist(l,true)}})})});
 $('lvBody').addEventListener('input',e=>{const n=e.target.closest('input[data-n]');if(!n)return;cur.leads[+n.dataset.n].note=n.value;persist(cur)});
 $('lvWrap').addEventListener('scroll',e=>{const t=e.target;if(t.scrollTop+t.clientHeight>t.scrollHeight-200&&lvShown<cur.leads.length){lvShown+=200;renderList()}});
 $('lvFilter').onchange=()=>{lvShown=200;renderList()};$('lvQ').oninput=()=>{lvShown=200;renderList()};
-$('contBtn').onclick=()=>{$('lvFilter').value='';$('lvQ').value='';const f=cur.leads.findIndex(x=>x.status==='Not Called');lvShown=Math.max(lvShown,f+50);renderList();jumpTo(f)};
+$('lvSave').onclick=async()=>{clearTimeout(saveTimers[cur.id]);await persist(cur,true);const f=nextIdx(cur);
+  toast(f>=0?`Progress saved. Next time you will continue at lead #${(f+1).toLocaleString()}.`:'Progress saved. Every lead in this list has been called.')};
+// save anything still waiting when the page is hidden or closed
+const flushLists=()=>{Object.keys(saveTimers).forEach(id=>{const l=LISTS.find(x=>x.id===id);if(l){clearTimeout(saveTimers[id]);persist(l,true)}})};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushLists()});
+window.addEventListener('pagehide',flushLists);
+$('contBtn').onclick=()=>{$('lvFilter').value='';$('lvQ').value='';const f=nextIdx(cur);lvShown=Math.max(lvShown,f+50);renderList();jumpTo(f)};
 $('backLists').onclick=()=>showView('listsView');
 $('lvExport').onclick=()=>exportList(cur);
 function exportList(l){if(!window.XLSX)return toast('Excel library did not load');
