@@ -1015,7 +1015,10 @@ const LKH={auto:['DOT, MC, phone, email or company name','e.g. 6960618, MC463536
 $('lkMode').addEventListener('change',()=>{lkMode=$('lkMode').value;$('lkLbl').textContent=LKH[lkMode][0];$('lk').placeholder=LKH[lkMode][1];$('lk').focus()});
 async function pickCarrier(cands,what){
   const out=$('lookupOut');
-  const names=await getJSON(`${API}${CENSUS}.json?$select=dot_number,legal_name,phy_city,phy_state&$where=${encodeURIComponent(`dot_number in(${cands.map(c=>`'${c.dot}'`).join(',')})`)}`);
+  const inList=encodeURIComponent(`dot_number in(${cands.map(c=>`'${c.dot}'`).join(',')})`);
+  const [n1,n2]=await Promise.all([getJSON(`${API}${SMS}.json?$select=dot_number,legal_name,phy_city,phy_state&$where=${inList}`,15000,2).catch(()=>[]),
+    getJSON(`${API}${CENSUS}.json?$select=dot_number,legal_name,phy_city,phy_state&$where=${inList}`,5000,1).catch(()=>[])]);
+  const names=n1.concat(n2);
   const nm=Object.fromEntries(names.map(r=>[r.dot_number,r]));
   out.innerHTML=`<div class="note">${esc(String(what).charAt(0).toUpperCase()+String(what).slice(1))} matches ${cands.length} carriers. Pick one:</div><div class="pick">`+cands.map(c=>`<button class="ghost" data-dot="${esc(c.dot)}"><b>${esc(c.via)}</b> — ${esc(nm[c.dot]?.legal_name||'DOT '+c.dot)} ${nm[c.dot]?.phy_state?'('+esc([nm[c.dot].phy_city,nm[c.dot].phy_state].filter(Boolean).join(', '))+')':''}</button>`).join('')+'</div>';
   out.querySelectorAll('.pick button').forEach(b=>b.onclick=()=>showCarrier(b.dataset.dot,`Found by ${what}`));
@@ -1024,11 +1027,15 @@ async function lookupName(val){
   const out=$('lookupOut'); const nm=val.trim().replace(/\s+/g,' ');
   if(nm.length<3){out.innerHTML='<p class="muted">Type at least 3 letters of the company name.</p>';return}
   const U=nm.toUpperCase().replace(/'/g,"''"), sel='$select=dot_number,legal_name,dba_name,phy_city,phy_state,status_code,power_units';
-  const [a,b,c]=await Promise.all([
-    getJSON(`${API}${CENSUS}.json?${sel}&$where=${encodeURIComponent(`starts_with(upper(legal_name),'${U}')`)}&$limit=40`).catch(()=>[]),
-    getJSON(`${API}${CENSUS}.json?${sel}&$where=${encodeURIComponent(`starts_with(upper(dba_name),'${U}')`)}&$limit=20`).catch(()=>[]),
-    getJSON(`${API}${CENSUS}.json?${sel}&$q=${encodeURIComponent(nm)}&$limit=40`).catch(()=>[])]);
-  const seen=new Map(); [...a,...b,...c].forEach(r=>{if(!seen.has(r.dot_number))seen.set(r.dot_number,r)});
+  const ssel='$select=dot_number,legal_name,dba_name,phy_city,phy_state,nbr_power_unit';
+  const sm=r=>({...r,power_units:r.nbr_power_unit,status_code:'A'});
+  const [a,b,c,d,e]=await Promise.all([
+    getJSON(`${API}${CENSUS}.json?${sel}&$where=${encodeURIComponent(`starts_with(upper(legal_name),'${U}')`)}&$limit=40`,8000,1).catch(()=>[]),
+    getJSON(`${API}${CENSUS}.json?${sel}&$where=${encodeURIComponent(`starts_with(upper(dba_name),'${U}')`)}&$limit=20`,8000,1).catch(()=>[]),
+    getJSON(`${API}${CENSUS}.json?${sel}&$q=${encodeURIComponent(nm)}&$limit=40`,8000,1).catch(()=>[]),
+    getJSON(`${API}${SMS}.json?${ssel}&$where=${encodeURIComponent(`starts_with(legal_name,'${U}')`)}&$limit=40`,15000,2).then(x=>x.map(sm)).catch(()=>[]),
+    getJSON(`${API}${SMS}.json?${ssel}&$where=${encodeURIComponent(`starts_with(dba_name,'${U}')`)}&$limit=20`,15000,2).then(x=>x.map(sm)).catch(()=>[])]);
+  const seen=new Map(); [...a,...b,...c,...d,...e].forEach(r=>{if(!seen.has(r.dot_number))seen.set(r.dot_number,r)});
   const words=nm.toUpperCase().split(' ');
   const score=r=>{const L=(r.legal_name||'').toUpperCase(),D=(r.dba_name||'').toUpperCase();let s=0;
     if(L===nm.toUpperCase()||D===nm.toUpperCase())s+=100; if(L.startsWith(nm.toUpperCase())||D.startsWith(nm.toUpperCase()))s+=50;
@@ -1044,12 +1051,16 @@ async function lookupContact(kind,val){
   if(kind==='email'){
     const em=val.trim().toLowerCase();
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){out.innerHTML='<p class="muted">Please enter a full email address, for example name@company.com.</p>';return}
-    rows=await getJSON(`${API}${CENSUS}.json?$select=dot_number&$where=${encodeURIComponent(`upper(email_address)='${em.toUpperCase().replace(/'/g,"''")}'`)}&$limit=25`);
+    const E=em.toUpperCase().replace(/'/g,"''");
+    const [x,y]=await Promise.all([getJSON(`${API}${CENSUS}.json?$select=dot_number&$where=${encodeURIComponent(`upper(email_address)='${E}'`)}&$limit=25`,8000,1).catch(()=>[]),
+      getJSON(`${API}${SMS}.json?$select=dot_number&$where=${encodeURIComponent(`email_address='${E}'`)}&$limit=25`,15000,2).catch(()=>[])]);
+    rows=x.concat(y);
   }else{
     let d=val.replace(/\D/g,''); if(d.length===11&&d[0]==='1') d=d.slice(1);
     if(d.length!==10){out.innerHTML='<p class="muted">Please enter a 10-digit US phone number, for example (334) 500-0975.</p>';return}
-    const [a,b]=await Promise.all([getJSON(`${API}${CENSUS}.json?$select=dot_number&phone=${d}&$limit=25`),getJSON(`${API}${CENSUS}.json?$select=dot_number&cell_phone=${d}&$limit=25`)]);
-    rows=a.concat(b); val=phone(d);
+    const [a,b,c2]=await Promise.all([getJSON(`${API}${CENSUS}.json?$select=dot_number&phone=${d}&$limit=25`,8000,1).catch(()=>[]),getJSON(`${API}${CENSUS}.json?$select=dot_number&cell_phone=${d}&$limit=25`,8000,1).catch(()=>[]),
+      getJSON(`${API}${SMS}.json?$select=dot_number&$where=${encodeURIComponent(`telephone in('${d}','(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}','1${d}')`)}&$limit=25`,15000,2).catch(()=>[])]);
+    rows=a.concat(b,c2); val=phone(d);
   }
   const dots=[...new Set(rows.map(r=>r.dot_number))];
   const what=(kind==='email'?'email ':'phone ')+val.trim();
@@ -1060,14 +1071,19 @@ async function lookupContact(kind,val){
 // MC number -> list of {dot, docket}
 async function dotsForMC(num,prefix){
   const dk=prefix+num, found=new Map();
-  const [a,c1,c2,m]=await Promise.all([
-    getJSON(`${API}${AUTH}.json?$select=usdot_number&docket_number=${dk}&$limit=50`).catch(()=>[]),
-    getJSON(`${API}${CENSUS}.json?$select=dot_number&docket1prefix=${prefix}&docket1=${num}&$limit=20`,30000,2).catch(()=>[]),
-    getJSON(`${API}${CENSUS}.json?$select=dot_number&docket2prefix=${prefix}&docket2=${num}&$limit=20`,30000,2).catch(()=>[]),
-    getJSON(`${API}inys-ebih.json?$select=usdot_number&docket_number=${dk}&$limit=20`).catch(()=>[])]);
+  const cP=Promise.all([
+    getJSON(`${API}${CENSUS}.json?$select=dot_number&docket1prefix=${prefix}&docket1=${num}&$limit=20`,5000,1).catch(()=>[]),
+    getJSON(`${API}${CENSUS}.json?$select=dot_number&docket2prefix=${prefix}&docket2=${num}&$limit=20`,5000,1).catch(()=>[])]);
+  const [a,m]=await Promise.all([
+    getJSON(`${API}${AUTH}.json?$select=usdot_number&docket_number=${dk}&$limit=50`,15000,2).catch(()=>[]),
+    getJSON(`${API}inys-ebih.json?$select=usdot_number&docket_number=${dk}&$limit=20`,15000,2).catch(()=>[])]);
+  // the slow company file only gets a short extra moment once the fast files have answered
+  const [c1,c2]=await Promise.race([cP,new Promise(r=>setTimeout(()=>r([[],[]]),(a.length||m.length)?300:2500))]);
   a.forEach(r=>found.set(r.usdot_number,dk)); c1.concat(c2).forEach(r=>found.set(r.dot_number,dk)); m.forEach(r=>found.set(r.usdot_number,dk));
   return [...found.keys()];
 }
+// true as soon as any source finds something; false once all have answered with nothing
+const anyHit=ps=>new Promise(res=>{let left=ps.length;ps.forEach(p=>p.then(x=>{if(x&&x.length)res(true);else if(--left===0)res(false)},()=>{if(--left===0)res(false)}))});
 async function lookup(){
   $('lkEmpty').hidden=true;
   const typed=$('lk').value.trim(); const raw=typed.toUpperCase().replace(/[\s\-#:.]/g,''); const out=$('lookupOut'); if(!raw) return;
@@ -1082,10 +1098,14 @@ async function lookup(){
     const num=p?p[2]:(m?m[2]:null), prefix=p?p[1]:'MC';
     if(!num){out.innerHTML='<p class="muted">Please enter numbers only, for example 6960618 or MC463536.</p>';return}
     let dotHits=[], mcHits=[];
-    if(mode!=='mc'){const c=await getJSON(`${API}${CENSUS}.json?$select=dot_number&dot_number=${num}`,30000,2).catch(()=>[]); if(c.length) dotHits=[num];
-      if(!c.length){const mm=await getJSON(`${API}inys-ebih.json?$select=usdot_number&usdot_number=${num}&$limit=1`).catch(()=>[]); if(mm.length) dotHits=[num];}
-      if(!c.length){const a=await getJSON(`${API}${AUTH}.json?$select=usdot_number&usdot_number=${num}&$limit=1`); if(a.length) dotHits=[num];}}
-    if(mode!=='dot') mcHits=await dotsForMC(num,prefix);
+    // Ask the fast FMCSA files at the same time (about a second); the slow company file only gets a short chance.
+    const dotP=mode==='mc'?Promise.resolve(false):anyHit([
+        getJSON(`${API}${AUTH}.json?$select=usdot_number&usdot_number=${num}&$limit=1`,15000,2).catch(()=>[]),
+        getJSON(`${API}inys-ebih.json?$select=usdot_number&usdot_number=${num}&$limit=1`,15000,2).catch(()=>[]),
+        getJSON(`${API}${SMS}.json?$select=dot_number&dot_number=${num}&$limit=1`,15000,2).catch(()=>[]),
+        getJSON(`${API}${CENSUS}.json?$select=dot_number&dot_number=${num}`,5000,1).catch(()=>[])]);
+    const mcP=mode==='dot'?Promise.resolve([]):dotsForMC(num,prefix);
+    const [isDot,mcList]=await Promise.all([dotP,mcP]); if(isDot) dotHits=[num]; mcHits=mcList;
     const cands=[...dotHits.map(d=>({dot:d,via:'DOT '+d})),...mcHits.filter(d=>!dotHits.includes(d)).map(d=>({dot:d,via:prefix+num}))];
     if(!cands.length){out.innerHTML=`<p class="muted">Nothing found for ${esc(mode==='dot'?'DOT '+num:mode==='mc'?prefix+num:num)}. Check the number${mode==='auto'?'':' or change "Search by"'}.</p>`;return}
     if(cands.length>1) return pickCarrier(cands,num);
@@ -1099,22 +1119,35 @@ async function copyText(t,btn){
   try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(_){}a.remove()}
   btn.classList.add('done');btn.innerHTML=ico('copy',13)+'<span>Copied ✓</span>';if(typeof toast==='function')toast('<b>Copied</b> all carrier details');
 }
-async function showCarrier(dot,note=''){
-  const out=$('lookupOut'); out.innerHTML='<p class="muted">Loading carrier…</p>';
+let LK_DOT=null;
+async function showCarrier(dot,note='',pre=null){
+  const out=$('lookupOut'); if(!pre){out.innerHTML='<p class="muted">Loading carrier…</p>';LK_DOT=dot;}
   try{
-    const q=encodeURIComponent(dot), soft=u=>getJSON(u).catch(()=>null);
-    let [cs,auth,insNow,insHist,boc,revs]=await Promise.all([getJSON(`${API}${CENSUS}.json?dot_number=${q}`,30000,3).catch(()=>null),getJSON(`${API}${AUTH}.json?$order=status_change_date DESC&usdot_number=${q}&$limit=50`),
-      soft(`${API}c5y8-a4uz.json?usdot_number=${q}&$order=effective_date DESC&$limit=20`),soft(`${API}3uet-3z4i.json?usdot_number=${q}&$order=effective_date DESC&$limit=60`),
-      soft(`${API}6snj-ed7q.json?usdot_number=${q}&$limit=5`),soft(`${API}wb4f-neki.json?usdot_number=${q}&$order=order1_serve_date DESC&$limit=20`)]);
+    const q=encodeURIComponent(dot), soft=u=>getJSON(u,20000,2).catch(()=>null);
+    let late=null;
+    if(!pre){
+      const censusP=getJSON(`${API}${CENSUS}.json?dot_number=${q}`,25000,1).catch(()=>null);
+      const smsP=getJSON(`${API}${SMS}.json?$select=${SMS_FIELDS}&dot_number=${q}&$limit=1`,15000,2).catch(()=>[]);
+      const inysP=getJSON(`${API}inys-ebih.json?usdot_number=${q}&$limit=20`,15000,2).catch(()=>[]);
+      const [auth0,insNow0,insHist0,boc0,revs0]=await Promise.all([getJSON(`${API}${AUTH}.json?$order=status_change_date DESC&usdot_number=${q}&$limit=50`,20000,2),
+        soft(`${API}c5y8-a4uz.json?usdot_number=${q}&$order=effective_date DESC&$limit=20`),soft(`${API}3uet-3z4i.json?usdot_number=${q}&$order=effective_date DESC&$limit=60`),
+        soft(`${API}6snj-ed7q.json?usdot_number=${q}&$limit=5`),soft(`${API}wb4f-neki.json?usdot_number=${q}&$order=order1_serve_date DESC&$limit=20`)]);
+      const cs0=await Promise.race([censusP,new Promise(r=>setTimeout(()=>r(undefined),3000))]);
+      pre={cs:cs0,auth:auth0,insNow:insNow0,insHist:insHist0,boc:boc0,revs:revs0,sms:await smsP,inys:await inysP};
+      if(cs0===undefined) late=censusP;
+    }
+    if(LK_DOT!==dot) return;
+    let {cs,auth,insNow,insHist,boc,revs}=pre;
     let backupNote='';
     if(!cs||!cs.length){
-      const sm=await getJSON(`${API}${SMS}.json?$select=${SMS_FIELDS}&dot_number=${q}&$limit=1`,20000,2).catch(()=>[]);
-      if(sm.length){cs=[fromSMS(sm[0])];backupNote="FMCSA's main company file is busy right now, so trucks, drivers and email come from FMCSA's monthly census. Truck type and cargo will show when the main file answers again.";}
+      const sm=pre.sms||[];
+      if(sm.length){cs=[fromSMS(sm[0])];backupNote=late?"Getting truck type, cargo, owner and cell phone from FMCSA's main company file… this card will update by itself.":"FMCSA's main company file is busy right now, so trucks, drivers and email come from FMCSA's monthly census. Truck type and cargo will show when the main file answers again.";}
     }
     if(!cs||!cs.length){
-      const m=await getJSON(`${API}inys-ebih.json?usdot_number=${q}&$limit=20`).catch(()=>[]);
+      const m=pre.inys||[];
       if(m.length){const o={dot_number:dot};m.forEach(r=>{if(r.legal_name)o.legal_name=r.legal_name;if(r.dba_name)o.dba_name=r.dba_name;if(r.bus_telno)o.phone=r.bus_telno.replace(/\D/g,'').replace(/^1(?=\d{10}$)/,'');if(r.bus_street_po)o.phy_street=r.bus_street_po;if(r.bus_city)o.phy_city=r.bus_city;if(r.bus_state_code)o.phy_state=r.bus_state_code;if(r.bus_zip_code)o.phy_zip=r.bus_zip_code});cs=[o];}
-      if(cs===null||m.length) backupNote="FMCSA's main company file is busy right now, so this card shows name, phone and address from the Motus carrier file. Try again later for email, trucks and cargo.";
+      if(cs===null||cs===undefined||m.length) backupNote=late?"Getting email, trucks and cargo from FMCSA's main company file… this card will update by itself.":"FMCSA's main company file is busy right now, so this card shows name, phone and address from the Motus carrier file. Try again later for email, trucks and cargo.";
+      if(!cs) cs=[];
     }
     const c=cs[0]||{}; const veh=vehicle(c), lk=likely(c);
     const mcs=[...new Set([...auth.map(a=>a.docket_number),...[[c.docket1prefix,c.docket1],[c.docket2prefix,c.docket2]].filter(x=>x[0]&&x[1]).map(x=>x[0]+x[1])])];
@@ -1193,13 +1226,14 @@ async function showCarrier(dot,note=''){
       </section>
     </div>`;
     $('cpy').onclick=e=>copyText(mkSummary(),e.currentTarget);
+    if(late) late.then(r=>{if(LK_DOT===dot) showCarrier(dot,note,{...pre,cs:r&&r.length?r:null})});
   }catch(e){out.innerHTML='<p style="color:#b42318">Could not reach FMCSA data. Try again.</p>'}
 }
 $('lkGo').onclick=lookup;
 getJSON(`${API}${CENSUS}.json?$select=count(*) as n`).then(r=>{const v=+r[0].n;if(v)$('recCount').textContent=(v/1e6).toFixed(1).replace(/\.0$/,'')+'M+'}).catch(()=>{}); $('lk').addEventListener('keydown',e=>{if(e.key==='Enter')lookup()});
 
 // ---- live update check (works when hosted on the web) ----
-const APP_VERSION='2026.12.03-2';
+const APP_VERSION='2026.12.03-3';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   xhrJSON('version.json?t='+Date.now(),10000).then(v=>{
