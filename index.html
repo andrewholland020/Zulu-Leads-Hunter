@@ -354,6 +354,9 @@ input.note{width:190px;padding:5px 7px;border:1px solid var(--line);border-radiu
   #lvTbl tr.lrow.done{background:#fafafa}
   #lvTbl tr.here{box-shadow:0 0 0 2px var(--accent)}#lvTbl tr.here td{box-shadow:none!important}#lvTbl tr.here td.c-n,#lvTbl tr.here td.c-co,#lvTbl tr.here td.c-mc,#lvTbl tr.here td.c-ph,#lvTbl tr.here td.c-call,#lvTbl tr.here td.c-note,#lvTbl tr.here td.c-last{background:transparent!important}
 }
+#lvTbl tr.lastcopy td{background:#fff7e6}#lvTbl tr.lastcopy td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+.lctag{display:inline-block;font-size:11px;font-weight:700;color:#9a5b00;background:#ffedd5;border-radius:20px;padding:2px 8px;margin-bottom:4px}
+@media(max-width:760px){#lvTbl tr.lrow.lastcopy{box-shadow:0 0 0 2px var(--accent);background:#fffaf0}#lvTbl tr.lrow.lastcopy td{background:transparent!important;box-shadow:none!important}}
 /* ---- fuel prices ---- */
 .fhead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:6px 2px 14px;flex-wrap:wrap}.fhead h2{margin:0 0 3px;font-size:22px}.fhead p{margin:0;color:var(--muted);font-size:13.5px}
 .fweek{background:#fff;border:1px solid var(--line);border-radius:20px;padding:6px 12px;font-size:13px}
@@ -1236,7 +1239,7 @@ $('lkGo').onclick=lookup;
 getJSON(`${API}${CENSUS}.json?$select=count(*) as n`).then(r=>{const v=+r[0].n;if(v)$('recCount').textContent=(v/1e6).toFixed(1).replace(/\.0$/,'')+'M+'}).catch(()=>{}); $('lk').addEventListener('keydown',e=>{if(e.key==='Enter')lookup()});
 
 // ---- live update check (works when hosted on the web) ----
-const APP_VERSION='2026.12.03-5';
+const APP_VERSION='2026.12.03-6';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   xhrJSON('version.json?t='+Date.now(),10000).then(v=>{
@@ -1348,6 +1351,7 @@ const saveTimers={};
 function persist(l,now){clearTimeout(saveTimers[l.id]);const go=()=>tx('readwrite',s=>s.put(l)).catch(()=>toast('Could not save on this computer (storage full?)'));if(now)return go();saveTimers[l.id]=setTimeout(go,400)}
 // Where to continue: the first not-called lead after the last one worked on (wraps to the top if needed)
 function nextIdx(l){const L=l.leads,p=Number.isInteger(l.pos)?l.pos:-1;
+  if(p>=0&&L[p]&&L[p].status==='Not Called') return p;
   for(let i=p+1;i<L.length;i++) if(L[i].status==='Not Called') return i;
   return L.findIndex(x=>x.status==='Not Called');}
 // Calls made on the Find New Carriers table also count in saved lists that contain the same carrier
@@ -1380,8 +1384,8 @@ function renderCards(){
    <p class="muted" style="margin:2px 0 12px;font-size:13px">${esc(l.src)} · last worked ${l.worked?esc(when(l.worked)):'not started'}</p>
    <div class="pbar"><i style="width:${s.pct}%"></i></div><div class="pnums"><b>${s.called.toLocaleString()} of ${s.total.toLocaleString()} called</b><span>${s.pct}% · ${(s.total-s.called).toLocaleString()} left</span></div>
    <div class="chips">${chipRow(s.c)||'<span class="muted" style="font-size:12.5px">No calls yet</span>'}</div>
-   ${s.called&&nextIdx(l)>=0?`<p class="muted" style="font-size:12.5px;margin:0 0 10px">Next up: lead #${(nextIdx(l)+1).toLocaleString()}</p>`:''}
-   <div class="cact"><button class="primary sm" data-cont="${i}">▶ ${s.called?'Continue calling':'Start calling'}</button><button class="ghost sm" data-open="${i}">Open list</button><button class="ghost sm" data-exp="${i}">Export Excel</button><button class="ghost sm" data-del="${i}">Delete</button></div></div>`}).join('')
+   ${(s.called||l.copied)&&nextIdx(l)>=0?`<p class="muted" style="font-size:12.5px;margin:0 0 10px">Next up: lead #${(nextIdx(l)+1).toLocaleString()}${l.copied?` · last number copied from lead #${(l.copied.i+1).toLocaleString()} (${esc(when(l.copied.t))})`:''}</p>`:''}
+   <div class="cact"><button class="primary sm" data-cont="${i}">▶ ${s.called||l.copied?'Continue calling':'Start calling'}</button><button class="ghost sm" data-open="${i}">Open list</button><button class="ghost sm" data-exp="${i}">Export Excel</button><button class="ghost sm" data-del="${i}">Delete</button></div></div>`}).join('')
    :'<div class="empty">No saved lists yet. Run a search on <b>Find New Carriers</b> and click <b>Save list</b>.</div>';
 }
 $('listCards').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
@@ -1399,9 +1403,10 @@ function renderStats(){const s=stats(cur.leads);$('lvBar').style.width=s.pct+'%'
   $('lvNums').innerHTML=`<b>${s.called.toLocaleString()} of ${s.total.toLocaleString()} called</b><span>${s.pct}% done · ${(s.total-s.called).toLocaleString()} left</span>`;$('lvChips').innerHTML=chipRow(s.c)}
 function renderList(){renderStats();const F=$('lvFilter').value,q=$('lvQ').value.trim().toLowerCase();
   const rows=cur.leads.map((d,i)=>({d,i})).filter(({d})=>(!F||d.status===F)&&(!q||[d.name,d.dba,d.mc,d.dot,d.phone,d.cell,d.email,d.city].join(' ').toLowerCase().includes(q)));
-  $('lvBody').innerHTML=rows.slice(0,lvShown).map(({d,i})=>`<tr id="lv${i}" class="lrow ${d.status==='Not Called'?'':'done'}"><td class="muted c-n">${i+1}</td>
+  const lc=cur.copied&&Number.isInteger(cur.copied.i)?cur.copied:null;
+  $('lvBody').innerHTML=rows.slice(0,lvShown).map(({d,i})=>`<tr id="lv${i}" class="lrow ${d.status==='Not Called'?'':'done'}${lc&&lc.i===i?' lastcopy':''}"><td class="muted c-n">${i+1}</td>
    <td class="c-mc"><b>${cp(d.mc)}</b><div class="sub">${cp('DOT '+d.dot,d.dot)}</div></td>
-   <td class="c-co"><div class="co">${d.name?cp(d.name):'<span class="muted">—</span>'}</div>${d.dba?`<div class="sub">DBA ${esc(d.dba)}</div>`:''}${d.officer?`<div class="sub">${esc(d.officer)}</div>`:''}</td>
+   <td class="c-co">${lc&&lc.i===i?`<span class="lctag">📋 Last copied · ${esc(when(lc.t))}</span>`:''}<div class="co">${d.name?cp(d.name):'<span class="muted">—</span>'}</div>${d.dba?`<div class="sub">DBA ${esc(d.dba)}</div>`:''}${d.officer?`<div class="sub">${esc(d.officer)}</div>`:''}</td>
    <td class="c-ph">${telBtn(d.phone||d.cell)}${d.phone?cp(d.phone):''}${d.cell?`<div class="sub">Cell ${cp(d.cell)}</div>`:''}<div class="sub">${d.email?cp(d.email):''}</div></td>
    <td class="c-loc">${esc(d.city)}${d.state?', '+esc(d.state):''}</td><td class="num c-pu"><b>${d.pu??''}</b></td>
    <td class="c-call"><select data-i="${i}">${CALL.map(c=>`<option${c===d.status?' selected':''}>${c}</option>`).join('')}</select></td>
@@ -1416,6 +1421,14 @@ $('lvBody').addEventListener('change',e=>{const s=e.target.closest('select[data-
 $('lvBody').addEventListener('input',e=>{const n=e.target.closest('input[data-n]');if(!n)return;cur.leads[+n.dataset.n].note=n.value;persist(cur)});
 $('lvWrap').addEventListener('scroll',e=>{const t=e.target;if(t.scrollTop+t.clientHeight>t.scrollHeight-200&&lvShown<cur.leads.length){lvShown+=200;renderList()}});
 $('lvFilter').onchange=()=>{lvShown=200;renderList()};$('lvQ').oninput=()=>{lvShown=200;renderList()};
+// Copying a number (or tapping Call) in a row remembers that row, so Continue comes back to it
+function rememberRow(l,i){if(!l||!l.leads[i])return;l.pos=i;l.copied={i,t:Date.now()};l.worked=l.copied.t;persist(l,true)}
+document.addEventListener('click',e=>{const c=e.target.closest('.cp,.callbtn');if(!c||!me)return;const tr=c.closest('tr');if(!tr)return;
+  if(tr.id&&tr.id.startsWith('lv')&&cur){const i=+tr.id.slice(2);rememberRow(cur,i);
+    document.querySelectorAll('#lvBody tr.lastcopy').forEach(r=>{r.classList.remove('lastcopy');const t=r.querySelector('.lctag');if(t)t.remove()});
+    tr.classList.add('lastcopy');const co=tr.querySelector('.c-co');if(co)co.insertAdjacentHTML('afterbegin',`<span class="lctag">📋 Last copied · ${esc(when(cur.copied.t))}</span>`);return}
+  const sel=tr.querySelector('select[data-dot]');if(!sel)return;const dot=sel.dataset.dot;
+  LISTS.forEach(l=>{const i=l.leads.findIndex(x=>x.dot===dot);if(i>=0)rememberRow(l,i)})},true);
 $('lvSave').onclick=async()=>{clearTimeout(saveTimers[cur.id]);await persist(cur,true);const f=nextIdx(cur);
   toast(f>=0?`Progress saved. Next time you will continue at lead #${(f+1).toLocaleString()}.`:'Progress saved. Every lead in this list has been called.')};
 // save anything still waiting when the page is hidden or closed
