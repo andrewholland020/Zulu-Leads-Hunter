@@ -1181,7 +1181,7 @@ $('lkGo').onclick=lookup;
 getJSON(`${API}${CENSUS}.json?$select=count(*) as n`).then(r=>{const v=+r[0].n;if(v)$('recCount').textContent=(v/1e6).toFixed(1).replace(/\.0$/,'')+'M+'}).catch(()=>{}); $('lk').addEventListener('keydown',e=>{if(e.key==='Enter')lookup()});
 
 // ---- live update check (works when hosted on the web) ----
-const APP_VERSION='2026.11.30-2';
+const APP_VERSION='2026.12.03-1';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   xhrJSON('version.json?t='+Date.now(),10000).then(v=>{
@@ -1232,7 +1232,19 @@ function friendly(e){const m=(e&&e.message)||String(e);
   if(/not confirmed/i.test(m)) return 'Please confirm your email first (check your inbox).';
   if(/captcha/i.test(m)) return 'The “I am human” check failed. Please try again.';
   if(/rate limit/i.test(m)) return 'Too many tries. Please wait a few minutes.';
+  if(/session missing|session not found|jwt expired|refresh token/i.test(m)){setTimeout(expired,0);return 'Your sign-in expired. Please sign in again.';}
   return m;}
+// The saved sign-in can run out (for example after the computer sleeps for a long time).
+// Check it before account changes; if it is gone, send the person back to the sign-in screen.
+async function ensureSession(){
+  let {data:{session}}=await sb.auth.getSession();
+  if(!session){try{const r=await sb.auth.refreshSession();session=r.data&&r.data.session}catch(e){}}
+  if(!session){expired();return false}
+  return true}
+async function expired(){if(!me)return;try{await sb.auth.signOut({scope:'local'})}catch(e){}
+  leave();msg('Your sign-in expired. Please sign in again.');}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&me&&sb)
+  sb.auth.getSession().then(({data})=>{if(!data.session)expired()}).catch(()=>{})});
 
 $('inForm').onsubmit=async e=>{e.preventDefault();if(capNeed())return;msg('Signing in…',true);
   const {error}=await sb.auth.signInWithPassword({email:$('inEmail').value.trim(),password:$('inPass').value,options:capOpt()});capReset();
@@ -1246,7 +1258,7 @@ $('upForm').onsubmit=async e=>{e.preventDefault();if(capNeed())return;msg('Creat
 $('forgot').onclick=async()=>{const em=$('inEmail').value.trim(); if(!em) return msg('Type your email above first, then click Forgot password.');if(capNeed())return;
   const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname,...capOpt()});capReset();
   msg(error?friendly(error):'If that email has an account, a reset link is on its way.',!error);};
-$('pwForm').onsubmit=async e=>{e.preventDefault();const {error}=await sb.auth.updateUser({password:$('pwNew').value});
+$('pwForm').onsubmit=async e=>{e.preventDefault();if(!await ensureSession())return;const {error}=await sb.auth.updateUser({password:$('pwNew').value});
   if(error) return toast(friendly(error)); $('pwModal').hidden=true; toast('Password updated');};
 $('signOut').onclick=async()=>{await sb.auth.signOut();};
 
@@ -1357,10 +1369,10 @@ function paintUser(u){const md=u.user_metadata||{};const nm=md.full_name||u.emai
 const amsg=(id,t,ok)=>{$(id).textContent=t;$(id).className='acmsg '+(ok?'ok':'err')};
 $('whoBtn').onclick=()=>showView('accountView');
 $('acNameSave').onclick=async()=>{const n=$('acName').value.trim();if(!n)return toast('Type your name first');
-  const {data,error}=await sb.auth.updateUser({data:{full_name:n}});if(error)return toast(friendly(error));me=data.user;paintUser(me);toast('Name saved')};
+  if(!await ensureSession())return;const {data,error}=await sb.auth.updateUser({data:{full_name:n}});if(error)return toast(friendly(error));me=data.user;paintUser(me);toast('Name saved')};
 $('acPwSave').onclick=async()=>{const a=$('acPw1').value,b=$('acPw2').value;
   if(a.length<8)return amsg('acPwMsg','Use at least 8 characters.');if(a!==b)return amsg('acPwMsg','The two passwords do not match.');
-  amsg('acPwMsg','Saving…',true);const {error}=await sb.auth.updateUser({password:a});
+  amsg('acPwMsg','Saving…',true);if(!await ensureSession())return;const {error}=await sb.auth.updateUser({password:a});
   if(error)return amsg('acPwMsg',/different from the old/i.test(error.message)?'New password must be different from your current one.':friendly(error));
   $('acPw1').value=$('acPw2').value='';amsg('acPwMsg','Password changed. Use the new one next time you sign in.',true)};
 document.querySelectorAll('[data-eye]').forEach(b=>b.onclick=()=>{const i=$(b.dataset.eye);const show=i.type==='password';i.type=show?'text':'password';b.textContent=show?'Hide':'Show'});
@@ -1368,12 +1380,13 @@ function squareWebp(file){return new Promise((res,rej)=>{const img=new Image();i
   c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,256,256);URL.revokeObjectURL(img.src);c.toBlob(b=>b?res(b):rej(new Error('Could not read that image')),'image/webp',.85)};
   img.onerror=()=>rej(new Error('Could not read that image'));img.src=URL.createObjectURL(file)})}
 $('acFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>10*1024*1024)return toast('Please pick an image under 10 MB');
+  if(!await ensureSession())return;
   try{toast('Uploading photo…');const blob=await squareWebp(f);const path=`${me.id}/avatar.webp`;
     const up=await sb.storage.from('avatars').upload(path,blob,{upsert:true,contentType:'image/webp',cacheControl:'60'});if(up.error)throw up.error;
     const url=sb.storage.from('avatars').getPublicUrl(path).data.publicUrl+'?v='+Date.now();
     const {data,error}=await sb.auth.updateUser({data:{avatar_url:url}});if(error)throw error;me=data.user;paintUser(me);toast('Photo updated')}
   catch(err){toast('Photo upload failed: '+friendly(err))}};
-$('acRm').onclick=async()=>{await sb.storage.from('avatars').remove([`${me.id}/avatar.webp`]);const {data,error}=await sb.auth.updateUser({data:{avatar_url:null}});if(error)return toast(friendly(error));me=data.user;paintUser(me);toast('Photo removed')};
+$('acRm').onclick=async()=>{if(!await ensureSession())return;await sb.storage.from('avatars').remove([`${me.id}/avatar.webp`]);const {data,error}=await sb.auth.updateUser({data:{avatar_url:null}});if(error)return toast(friendly(error));me=data.user;paintUser(me);toast('Photo removed')};
 
 
 // ---- fuel prices (EIA weekly diesel, via our server function) ----
