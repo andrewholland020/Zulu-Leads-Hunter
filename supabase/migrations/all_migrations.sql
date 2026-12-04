@@ -100,3 +100,25 @@ create policy "lh avatar read own" on storage.objects for select to authenticate
 create table public.lh_fuel_cache (id int primary key, data jsonb not null, fetched_at timestamptz not null default now());
 alter table public.lh_fuel_cache enable row level security;
 revoke all on public.lh_fuel_cache from anon, authenticated;
+
+-- 2026-12-04  gmail_send (send carrier emails through the user's own Gmail) ----
+create table public.lh_gmail (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  gmail text not null,
+  refresh_token text not null,
+  connected_at timestamptz not null default now()
+);
+create table public.lh_email_log (
+  id bigint generated always as identity primary key,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  to_email text not null,
+  gmail_id text,
+  sent_at timestamptz not null default now()
+);
+create index lh_email_log_user_time on public.lh_email_log(user_id, sent_at);
+alter table public.lh_gmail enable row level security;
+alter table public.lh_email_log enable row level security;
+revoke all on public.lh_gmail, public.lh_email_log from anon, authenticated;
+alter table public.lh_events drop constraint if exists lh_events_kind_check;
+alter table public.lh_events add constraint lh_events_kind_check check (kind in ('login','search','lookup','export','save_list','email'));
+-- lh_usage() now also returns 'emails' (sent today) and 'gmail_users'. See the live function for the full body.

@@ -367,6 +367,10 @@ input.note{width:190px;padding:5px 7px;border:1px solid var(--line);border-radiu
 .tplcard{margin-top:14px}.tplcard textarea{display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:13.5px;resize:vertical}
 .phs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:var(--muted)}.phs button{border:1px solid var(--line);background:#f8fafc;border-radius:20px;padding:3px 10px;font:inherit;font-size:12px;cursor:pointer;color:var(--ink)}.phs button:hover{border-color:var(--accent)}
 .tprev{margin-top:12px;border:1px dashed var(--line);border-radius:10px;padding:14px;background:#fafbfc;white-space:pre-wrap;font-size:13.5px}.tprev b{display:block;margin-bottom:8px}
+.gconnect{display:flex;gap:12px;align-items:center;justify-content:space-between;background:#fff7e6;border:1px solid #fed7aa;border-radius:10px;padding:12px 14px;margin:6px 0 10px}
+.gconnect button{white-space:nowrap;flex:none}.gconnect b{display:block;font-size:14px}.gconnect span{font-size:12.5px;color:#7c4a03}
+.gstat{font-size:14px;padding:10px 12px;border-radius:10px;background:#f8fafc;border:1px solid var(--line)}.gstat.ok{background:#f0fdf4;border-color:#bbf7d0;color:#166534}
+#mSend[disabled]{opacity:.6;cursor:wait}
 /* ---- fuel prices ---- */
 .fhead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:6px 2px 14px;flex-wrap:wrap}.fhead h2{margin:0 0 3px;font-size:22px}.fhead p{margin:0;color:var(--muted);font-size:13.5px}
 .fweek{background:#fff;border:1px solid var(--line);border-radius:20px;padding:6px 12px;font-size:13px}
@@ -488,16 +492,18 @@ input.note{width:190px;padding:5px 7px;border:1px solid var(--line);border-radiu
   <h3>Email this carrier</h3>
   <div class="mrow"><span>To</span><b id="mTo"></b></div>
   <div class="mrow"><span>From</span><b id="mFrom"></b></div>
-  <p class="muted msmall">The email goes from <b>your own email account</b>, so replies come straight to you. Leads Hunter never sends it for you.</p>
-  <label class="lf">Subject<input id="mSub"></label>
-  <label class="lf">Message<textarea id="mBody" rows="10"></textarea></label>
+  <p class="muted msmall" id="mInfo"></p>
+  <div class="gconnect" id="mConnect" hidden>
+    <div><b>Connect your Gmail once</b><span>Then every email goes straight from Leads Hunter through your own Gmail. Replies come to your inbox.</span></div>
+    <button class="primary sm" id="mConnBtn">Connect Gmail</button>
+  </div>
+  <label class="lf">Subject<input id="mSub" maxlength="250"></label>
+  <label class="lf">Message<textarea id="mBody" rows="10" maxlength="20000"></textarea></label>
   <p class="muted msmall">Changes here are only for this email. To change it for every carrier, edit <a id="mReset">your email template</a> in My Account.</p>
+  <p class="acmsg err" id="mErr"></p>
   <div class="mact mailact">
     <button class="ghost" data-close>Cancel</button>
-    <button class="ghost" id="mCopy">Copy text</button>
-    <button class="ghost" id="mApp">Email app</button>
-    <button class="ghost" id="mOutlook">Outlook</button>
-    <button class="primary" id="mGmail">Open in Gmail</button>
+    <button class="primary" id="mSend">Send email</button>
   </div>
 </div></div>
 <div class="modal" id="saveModal" hidden><div class="mbox"><h3>Save this list</h3>
@@ -674,6 +680,13 @@ input.note{width:190px;padding:5px 7px;border:1px solid var(--line);border-radiu
         <p class="acmsg" id="acPwMsg"></p>
       </div>
     </div>
+  </div>
+  <div class="panel acard tplcard" id="gPanel">
+    <h3>Gmail</h3>
+    <p class="muted acsm">Connect your Gmail once and Leads Hunter sends carrier emails through it directly. Emails appear in your Gmail “Sent” folder and replies come to your inbox. Leads Hunter can only <b>send</b>; it cannot read your emails. Up to 200 emails a day.</p>
+    <div class="gstat" id="gStat">Checking…</div>
+    <div class="cact" style="margin-top:12px"><button class="primary sm" id="gConn">Connect Gmail</button><button class="ghost sm" id="gDisc" hidden>Disconnect</button></div>
+    <p class="acmsg" id="gMsg"></p>
   </div>
   <div class="panel acard tplcard">
     <h3>Email template</h3>
@@ -1278,7 +1291,7 @@ $('lkGo').onclick=lookup;
 getJSON(`${API}${CENSUS}.json?$select=count(*) as n`).then(r=>{const v=+r[0].n;if(v)$('recCount').textContent=(v/1e6).toFixed(1).replace(/\.0$/,'')+'M+'}).catch(()=>{}); $('lk').addEventListener('keydown',e=>{if(e.key==='Enter')lookup()});
 
 // ---- live update check (works when hosted on the web) ----
-const APP_VERSION='2026.12.03-8';
+const APP_VERSION='2026.12.04-1';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   xhrJSON('version.json?t='+Date.now(),10000).then(v=>{
@@ -1493,7 +1506,7 @@ function paintUser(u){const md=u.user_metadata||{};const nm=md.full_name||u.emai
   $('acLast').textContent=u.last_sign_in_at?when(new Date(u.last_sign_in_at).getTime()):'—';
 }
 const amsg=(id,t,ok)=>{$(id).textContent=t;$(id).className='acmsg '+(ok?'ok':'err')};
-$('whoBtn').onclick=()=>{showView('accountView');paintTpl()};
+$('whoBtn').onclick=()=>{showView('accountView');paintTpl();gStatus(true)};
 $('acNameSave').onclick=async()=>{const n=$('acName').value.trim();if(!n)return toast('Type your name first');
   if(!await ensureSession())return;const {data,error}=await sb.auth.updateUser({data:{full_name:n}});if(error)return toast(friendly(error));me=data.user;paintUser(me);toast('Name saved')};
 $('acPwSave').onclick=async()=>{const a=$('acPw1').value,b=$('acPw2').value;
@@ -1578,10 +1591,8 @@ function fill(t,v){return t.replace(/\{(company|owner|mc|dot|my_name|my_email)\}
 function openMail(b){if(!me)return;const nm=(me.user_metadata&&me.user_metadata.full_name)||me.email.split('@')[0];
   const v={company:tcase(b.dataset.co)||'your company',owner:(tcase(b.dataset.ow).split(/\s+/)[0])||'there',mc:b.dataset.mc||('DOT '+b.dataset.dot),dot:b.dataset.dot,my_name:nm,my_email:me.email};
   MAILTO={to:b.dataset.to,v,btn:b};const t=getTpl();
-  $('mTo').textContent=b.dataset.to;$('mFrom').textContent=me.email;$('mSub').value=fill(t.sub,v);$('mBody').value=fill(t.body,v);
-  const dom=me.email.split('@')[1]||'';const ms=/^(outlook|hotmail|live|msn)\./i.test(dom);
-  $('mGmail').className=ms?'ghost':'primary';$('mOutlook').className=ms?'primary':'ghost';
-  $('mailModal').hidden=false;}
+  $('mTo').textContent=b.dataset.to;$('mSub').value=fill(t.sub,v);$('mBody').value=fill(t.body,v);$('mErr').textContent='';
+  $('mailModal').hidden=false;paintMailState();gStatus(true);}
 document.addEventListener('click',e=>{const b=e.target.closest('.mailbtn');if(!b)return;e.preventDefault();e.stopPropagation();openMail(b)},true);
 // keep the user's edits as their template (names put back as placeholders)
 function saveTpl(){return;if(!MAILTO)return;const back=x=>{let o=x;Object.entries(MAILTO.v).forEach(([k,val])=>{if(val&&String(val).length>2)o=o.split(val).join('{'+k+'}')});return o};
@@ -1589,11 +1600,38 @@ function saveTpl(){return;if(!MAILTO)return;const back=x=>{let o=x;Object.entrie
 function sent(){saveTpl();const k=MAILTO.to.toLowerCase();EMAILED[k]=Date.now();try{localStorage.setItem('lhEmailed',JSON.stringify(EMAILED))}catch(e){}
   document.querySelectorAll('.mailbtn').forEach(x=>{if(x.dataset.to.toLowerCase()===k&&!x.querySelector('.sent'))x.insertAdjacentHTML('beforeend',' <span class="sent">· sent</span>')});
   setTimeout(()=>{$('mailModal').hidden=true},400);}
-const enc=encodeURIComponent;
-$('mGmail').onclick=()=>{window.open(`https://mail.google.com/mail/?view=cm&fs=1&authuser=${enc(me.email)}&to=${enc(MAILTO.to)}&su=${enc($('mSub').value)}&body=${enc($('mBody').value)}`,'_blank','noopener');sent()};
-$('mOutlook').onclick=()=>{window.open(`https://outlook.live.com/mail/0/deeplink/compose?to=${enc(MAILTO.to)}&subject=${enc($('mSub').value)}&body=${enc($('mBody').value)}`,'_blank','noopener');sent()};
-$('mApp').onclick=()=>{location.href=`mailto:${MAILTO.to}?subject=${enc($('mSub').value)}&body=${enc($('mBody').value)}`;sent()};
-$('mCopy').onclick=async()=>{const t=`To: ${MAILTO.to}\nSubject: ${$('mSub').value}\n\n${$('mBody').value}`;try{await navigator.clipboard.writeText(t)}catch(e){}saveTpl();toast('Email text copied')};
+// ---- Gmail connection + sending (server function "gmail") ----
+const G_CLIENT='928316853435-t96rv9e404dfc1kdr5a15ppknjs45mhs.apps.googleusercontent.com';
+let GST=null;
+async function gcall(action,extra={}){if(!await ensureSession())throw new Error('Your sign-in expired. Please sign in again.');
+  const {data,error}=await sb.functions.invoke('gmail',{body:{action,...extra}});
+  if(error){let j=null;try{j=await error.context.json()}catch(e){}const err=new Error((j&&j.error)||error.message||'Something went wrong');err.data=j;throw err}
+  return data}
+async function gStatus(force){if(GST&&!force)return GST;try{GST=await gcall('status')}catch(e){GST={connected:false,ready:true,sentToday:0,limit:200,err:e.message}}paintG();return GST}
+function paintG(){if(!GST)return;const left=Math.max(0,(GST.limit||200)-(GST.sentToday||0));
+  if(GST.connected){$('gStat').className='gstat ok';$('gStat').innerHTML=`✓ Connected as <b>${esc(GST.gmail)}</b> · sent today ${GST.sentToday||0} of ${GST.limit||200}`;$('gConn').textContent='Connect a different Gmail';$('gConn').className='ghost sm';$('gDisc').hidden=false}
+  else{$('gStat').className='gstat';$('gStat').textContent=GST.ready===false?'Email sending is being set up. Please check back soon.':'Not connected yet.';$('gConn').textContent='Connect Gmail';$('gConn').className='primary sm';$('gDisc').hidden=true}
+  if(!$('mailModal').hidden)paintMailState();}
+function loadGIS(){return new Promise((res,rej)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return res();
+  const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.async=true;sc.onload=()=>res();sc.onerror=()=>rej(new Error('Could not load Google sign-in. Check your internet or ad-blocker.'));document.head.appendChild(sc)})}
+async function connectGmail(){await loadGIS();
+  return new Promise((res,rej)=>{const cl=google.accounts.oauth2.initCodeClient({client_id:G_CLIENT,scope:'openid email https://www.googleapis.com/auth/gmail.send',ux_mode:'popup',select_account:true,
+    callback:async r=>{if(r.error)return rej(new Error(r.error==='access_denied'?'Gmail was not connected (permission not given).':r.error));
+      try{GST={...(await gcall('connect',{code:r.code})),ready:true};paintG();res(GST)}catch(e){rej(e)}},
+    error_callback:e=>rej(new Error(e&&e.type==='popup_closed'?'The Google window was closed before finishing.':(e&&e.type==='popup_failed_to_open'?'Your browser blocked the Google window. Allow pop-ups for this site and try again.':'Could not connect Gmail.')))});
+    cl.requestCode()})}
+$('gConn').onclick=async()=>{amsg('gMsg','Opening Google…',true);try{await connectGmail();amsg('gMsg','Gmail connected. You can now send emails to carriers.',true)}catch(e){amsg('gMsg',e.message)}};
+$('gDisc').onclick=async()=>{if(!confirm('Disconnect Gmail? Leads Hunter will no longer be able to send emails for you.'))return;try{await gcall('disconnect');GST={...GST,connected:false,gmail:null};paintG();amsg('gMsg','Gmail disconnected.',true)}catch(e){amsg('gMsg',e.message)}};
+function paintMailState(){const c=GST&&GST.connected;$('mConnect').hidden=!!c||(GST&&GST.ready===false);
+  $('mFrom').textContent=c?GST.gmail:'Your Gmail (not connected yet)';
+  $('mInfo').innerHTML=GST&&GST.ready===false?'Email sending is being set up. Please check back soon.':c?`Sends from your Gmail. Replies come to your inbox. Sent today: <b>${GST.sentToday||0}</b> of ${GST.limit||200}.`:'Connect your Gmail below to send.';
+  $('mSend').disabled=!c||(GST&&GST.ready===false);}
+$('mConnBtn').onclick=async()=>{$('mErr').textContent='';try{await connectGmail();paintMailState()}catch(e){$('mErr').textContent=e.message}};
+$('mSend').onclick=async()=>{const sub=$('mSub').value.trim(),body=$('mBody').value;if(!sub||!body.trim()){$('mErr').textContent='Please write a subject and a message.';return}
+  $('mErr').textContent='';$('mSend').disabled=true;$('mSend').textContent='Sending…';
+  try{const r=await gcall('send',{to:MAILTO.to,subject:sub,body});GST={...GST,sentToday:r.sentToday};sent();toast(`Email sent to ${MAILTO.to}`)}
+  catch(e){$('mErr').textContent=e.message;if(e.data&&e.data.needConnect){GST={...GST,connected:false};}if(e.data&&e.data.sentToday!=null)GST={...GST,sentToday:e.data.sentToday}}
+  finally{$('mSend').textContent='Send email';paintMailState()}};
 $('mReset').onclick=()=>{$('mailModal').hidden=true;showView('accountView');setTimeout(()=>$('tSub').scrollIntoView({block:'center'}),50)};
 // ---- email template editor (My Account) ----
 function paintTpl(){const t=getTpl();$('tSub').value=t.sub;$('tBody').value=t.body;$('tPreview').hidden=true;$('tMsg').textContent=''}
@@ -1613,7 +1651,7 @@ document.querySelectorAll('#mailModal [data-close]').forEach(b=>b.onclick=()=>{s
 function bars(el,arr){const m=Math.max(1,...arr.map(x=>x.n));$(el).innerHTML=arr.map((x,i)=>`<div class="bcol${i===arr.length-1?' today':''}${(i%3===0||i===arr.length-1)&&i<arr.length-2||i===arr.length-1?'':' minor'}${x.n?'':' zero'}"><span class="bv">${x.n}</span><i style="height:${Math.max(3,x.n/m*100)}%"></i><span class="bl">${i===arr.length-1?'Today':new Date(x.d+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span></div>`).join('')}
 async function loadUsage(){$('kpis').innerHTML='<div class="stat"><b>…</b><span>Loading</span></div>';
   const {data,error}=await sb.rpc('lh_usage');if(error){$('kpis').innerHTML=`<div class="stat"><b>—</b><span>${esc(friendly(error))}</span></div>`;return}
-  $('kpis').innerHTML=[[data.total,'Total accounts'],[data.today,'Signed in today'],[data.now,'Using it right now'],[data.week,'New accounts this week'],[data.searches,'Searches today']]
+  $('kpis').innerHTML=[[data.total,'Total accounts'],[data.today,'Signed in today'],[data.now,'Using it right now'],[data.week,'New accounts this week'],[data.searches,'Searches today'],[data.emails??0,'Emails sent today']]
     .map(([v,l])=>`<div class="stat"><b>${(+v).toLocaleString()}</b><span>${l}</span></div>`).join('');
   bars('dailyBars',data.daily||[]);bars('newBars',data.new||[])}
 $('usRefresh').onclick=loadUsage;
