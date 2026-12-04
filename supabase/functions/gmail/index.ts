@@ -53,7 +53,13 @@ function emailFromIdToken(idt?: string) {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   const url = new URL(req.url);
-  if (url.searchParams.get("ping") === "1") return json({ ready: !!Deno.env.get("GOOGLE_CLIENT_SECRET") });
+  if (url.searchParams.get("ping") === "1") {
+    const sec = Deno.env.get("GOOGLE_CLIENT_SECRET");
+    // with a fake code Google answers "invalid_grant" when the client ID and secret are right, "invalid_client" when they are wrong
+    let google = "";
+    if (sec && url.searchParams.get("check") === "1") { const t = await googleToken({ code: "x", client_id: CLIENT_ID, client_secret: sec, redirect_uri: "postmessage", grant_type: "authorization_code" }); google = t.j.error || "ok"; }
+    return json({ ready: !!sec, google });
+  }
   if (req.method !== "POST") return json({ error: "Use POST" }, 405);
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   const jwt = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
