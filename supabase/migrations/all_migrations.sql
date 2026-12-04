@@ -122,3 +122,9 @@ revoke all on public.lh_gmail, public.lh_email_log from anon, authenticated;
 alter table public.lh_events drop constraint if exists lh_events_kind_check;
 alter table public.lh_events add constraint lh_events_kind_check check (kind in ('login','search','lookup','export','save_list','email'));
 -- lh_usage() now also returns 'emails' (sent today) and 'gmail_users'. See the live function for the full body.
+
+-- 2026-12-04  service_role grants (server functions could not read/write new tables) --
+grant select, insert, update, delete on public.lh_gmail, public.lh_email_log, public.lh_fuel_cache, public.lh_events, public.lh_profiles to service_role;
+grant usage, select on all sequences in schema public to service_role;
+alter default privileges in schema public grant select, insert, update, delete on tables to service_role;
+alter default privileges in schema public grant usage, select on sequences to service_role;

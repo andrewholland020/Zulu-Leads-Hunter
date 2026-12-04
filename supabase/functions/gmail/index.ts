@@ -67,8 +67,10 @@ Deno.serve(async (req) => {
   const user = u?.user; if (!user) return json({ error: "Please sign in again." }, 401);
   let body: any = {}; try { body = await req.json(); } catch { /* empty */ }
   const secret = Deno.env.get("GOOGLE_CLIENT_SECRET");
-  const sentToday = async () => (await db.from("lh_email_log").select("id", { count: "exact", head: true }).eq("user_id", user.id).gte("sent_at", startOfNYDay())).count ?? 0;
-  const row = async () => (await db.from("lh_gmail").select("gmail,refresh_token").eq("user_id", user.id).maybeSingle()).data;
+  // database errors must never look like "not connected" or "0 sent", so they stop the request
+  const sentToday = async () => { const r = await db.from("lh_email_log").select("id", { count: "exact", head: true }).eq("user_id", user.id).gte("sent_at", startOfNYDay()); if (r.error) throw new Error(`database: ${r.error.message}`); return r.count ?? 0; };
+  const row = async () => { const r = await db.from("lh_gmail").select("gmail,refresh_token").eq("user_id", user.id).maybeSingle(); if (r.error) throw new Error(`database: ${r.error.message}`); return r.data; };
+  try {
 
   if (body.action === "status") {
     const g = await row();
@@ -84,8 +86,14 @@ Deno.serve(async (req) => {
     const gmail = emailFromIdToken(j.id_token);
     let refresh = j.refresh_token as string | undefined;
     if (!refresh) { const old = await row(); refresh = old?.refresh_token; }
-    if (!refresh) return json({ error: "Google did not give a lasting connection. Remove Zulu Leads Hunter at myaccount.google.com/permissions and connect again." }, 400);
-    await db.from("lh_gmail").upsert({ user_id: user.id, gmail: gmail || user.email, refresh_token: refresh, connected_at: new Date().toISOString() });
+    if (!refresh) {
+      // Google gives the lasting key only on a fresh approval: undo the old approval so the next try gets one
+      if (j.access_token) await fetch(`https://oauth2.googleapis.com/revoke?token=${encodeURIComponent(j.access_token)}`, { method: "POST" }).catch(() => {});
+      return json({ error: "Google needs you to approve once more. Please click Connect Gmail again.", retry: true }, 409);
+    }
+    const sv = await db.from("lh_gmail").upsert({ user_id: user.id, gmail: gmail || user.email, refresh_token: refresh, connected_at: new Date().toISOString() });
+    if (sv.error) throw new Error(`database: ${sv.error.message}`);
+    const check = await row(); if (!check) throw new Error("database: the Gmail connection was not saved");
     return json({ connected: true, gmail: gmail || user.email, sentToday: await sentToday(), limit: DAILY_LIMIT });
   }
 
@@ -117,9 +125,14 @@ Deno.serve(async (req) => {
       if (r.status === 429) return json({ error: "Gmail says you have sent too many emails for now. Please wait and try later." }, 429);
       return json({ error: `Gmail could not send this email (${msg}).` }, 502);
     }
-    await db.from("lh_email_log").insert({ user_id: user.id, to_email: to, gmail_id: sj.id || null });
+    const lg = await db.from("lh_email_log").insert({ user_id: user.id, to_email: to, gmail_id: sj.id || null });
+    if (lg.error) console.error("email log failed", lg.error.message);
     await db.from("lh_events").insert({ user_id: user.id, kind: "email" });
     return json({ sent: true, id: sj.id, sentToday: n + 1, limit: DAILY_LIMIT, from: g.gmail });
   }
   return json({ error: "Unknown action" }, 400);
+  } catch (e) {
+    console.error(e);
+    return json({ error: `Leads Hunter could not finish this (${(e as Error).message}). Please try again; if it keeps happening, tell your admin.` }, 500);
+  }
 });

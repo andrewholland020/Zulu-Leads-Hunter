@@ -2,6 +2,7 @@
 
 | Version | Date | Change |
 |---|---|---|
+| server fix | Dec 4 | Fix: "Connect Gmail" looked connected but Send said "Connect your Gmail first". The server functions had no permission to write their tables (also stopped the fuel price cache). Granted, set as default for new tables, and the `gmail` function now reports any database error instead of acting as "not connected". Reconnecting after a lost connection is handled ("approve once more") |
 | 2026.12.04-1 | Dec 4 | Send email straight from Leads Hunter through the user's own Gmail: "Connect Gmail" once in My Account, then the email box has only "Send email" (no new window). 200 emails per user per day. Server function `gmail`, tables `lh_gmail` and `lh_email_log`. Usage shows emails sent today |
 | 2026.12.03-8 | Dec 3 | Email template in My Account (saved to the user's account, works on any device; Insert buttons and Preview); Privacy Policy page (privacy.html) for the Gmail connection |
 | 2026.12.03-7 | Dec 3 | "✉ Email" button on leads, saved lists and Look up: opens a ready email (editable template saved per user) in the user's own Gmail, Outlook or email app, sent from their own account; carriers already emailed show "· sent" |
