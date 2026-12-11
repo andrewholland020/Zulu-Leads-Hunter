@@ -117,6 +117,7 @@ button.primary{display:inline-flex;align-items:center;justify-content:center;gap
 .msb span{overflow:hidden;text-overflow:ellipsis}.msb i{font-style:normal;color:var(--muted);font-size:11px}
 .msb.on{border-color:var(--accent);background:#fff7ed;font-weight:600}
 .msp{position:absolute;z-index:40;top:calc(100% + 4px);left:0;min-width:220px;max-height:320px;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 30px rgba(15,23,42,.16);padding:6px}
+.panel:has(.filters){overflow:visible}
 .msp .msh{display:flex;gap:8px;align-items:center;padding:4px 6px 6px;border-bottom:1px solid #f1f5f9;margin-bottom:4px}
 .msp .msh input{height:30px!important;flex:1;min-width:0;font-size:13px!important;padding:0 8px!important}
 .msp .msh a{font-size:12px;color:var(--accent-d);cursor:pointer;white-space:nowrap;text-transform:none;letter-spacing:0;font-weight:600;margin-left:auto}
@@ -1390,7 +1391,7 @@ $('lkGo').onclick=lookup;
 getJSON(`${API}${CENSUS}.json?$select=count(*) as n`).then(r=>{const v=+r[0].n;if(v)$('recCount').textContent=(v/1e6).toFixed(1).replace(/\.0$/,'')+'M+'}).catch(()=>{}); $('lk').addEventListener('keydown',e=>{if(e.key==='Enter')lookup()});
 
 // ---- live update check (works when hosted on the web) ----
-const APP_VERSION='2026.12.11-2';
+const APP_VERSION='2026.12.11-3';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   xhrJSON('version.json?t='+Date.now(),10000).then(v=>{
