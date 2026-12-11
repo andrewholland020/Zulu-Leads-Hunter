@@ -112,6 +112,21 @@ button.primary{display:inline-flex;align-items:center;justify-content:center;gap
 .filters label.switch{flex-direction:row;text-transform:none;letter-spacing:0;font-size:14px;font-weight:500;color:var(--ink)}
 .filters select{text-transform:none;letter-spacing:0;font-weight:400;min-width:140px}
 .filters .wide input{width:260px}
+.ms{position:relative}
+.msb{height:42px;min-width:150px;max-width:230px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px;border:1px solid #cfd4dc;border-radius:9px;background:#fff;font:inherit;font-size:14px;color:var(--ink);cursor:pointer;text-transform:none;letter-spacing:0;font-weight:400;white-space:nowrap;overflow:hidden}
+.msb span{overflow:hidden;text-overflow:ellipsis}.msb i{font-style:normal;color:var(--muted);font-size:11px}
+.msb.on{border-color:var(--accent);background:#fff7ed;font-weight:600}
+.msp{position:absolute;z-index:40;top:calc(100% + 4px);left:0;min-width:220px;max-height:320px;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 30px rgba(15,23,42,.16);padding:6px}
+.msp .msh{display:flex;gap:8px;align-items:center;padding:4px 6px 6px;border-bottom:1px solid #f1f5f9;margin-bottom:4px}
+.msp .msh input{height:30px!important;flex:1;min-width:0;font-size:13px!important;padding:0 8px!important}
+.msp .msh a{font-size:12px;color:var(--accent-d);cursor:pointer;white-space:nowrap;text-transform:none;letter-spacing:0;font-weight:600;margin-left:auto}
+.msp label{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;padding:6px 8px;border-radius:7px;font-size:13.5px!important;font-weight:400!important;text-transform:none!important;letter-spacing:0!important;color:var(--ink)!important;cursor:pointer}
+.msp label[hidden]{display:none!important}
+.msp label:hover{background:#f8fafc}.msp label input{width:auto!important;height:auto!important;margin:0}.msp label small{margin-left:auto;color:var(--muted)}
+.widen{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px;padding:12px 16px;border:1px solid #fed7aa;background:#fff7ed;border-radius:12px;font-size:13.5px}
+.widen[hidden]{display:none}
+.widen b{margin-right:4px}.widen button{padding:6px 12px;border-radius:8px;font-size:13px;height:auto}
+.unk{display:inline-block;margin-top:3px;font-size:11px;color:#92400e;background:#fef3c7;border-radius:10px;padding:1px 7px;white-space:nowrap}
 .actions{display:flex;gap:8px}
 .actions button{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 16px;border-radius:9px}
 .panel-head p#count{font-weight:500}
@@ -362,6 +377,13 @@ input.note{width:190px;padding:5px 7px;border:1px solid var(--line);border-radiu
 .mailbox{max-width:560px}.mrow{display:flex;gap:10px;font-size:13.5px;padding:5px 0;border-bottom:1px solid #f1f5f9}.mrow span{width:48px;color:var(--muted)}.mrow b{word-break:break-all}
 .msmall{font-size:12px;margin:8px 0 10px}.msmall a{color:var(--accent-d);cursor:pointer}
 .mailbox textarea{display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:13.5px;resize:vertical}
+.matt{border:1px dashed #cbd5e1;border-radius:10px;padding:10px 12px;margin:10px 0 4px;background:#f8fafc}.matt.drag{border-color:var(--accent);background:#fff7ed}
+.mattTop{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.mattTop .muted{font-size:12px}
+.attlist{display:flex;flex-wrap:wrap;gap:6px}.attlist:not(:empty){margin-top:8px}
+.att{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:5px 6px 5px 10px;font-size:12.5px;max-width:100%}
+.att b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:230px}.att small{color:var(--muted)}
+.att button{border:0;background:transparent;cursor:pointer;font-size:15px;line-height:1;padding:2px 5px;color:var(--muted);min-width:0;height:auto}.att button:hover{color:#b91c1c}
+.attkeep{display:flex!important;flex-direction:row!important;align-items:center;gap:7px;font-size:12.5px;margin-top:8px;color:var(--ink);text-transform:none;letter-spacing:0;font-weight:400}.attkeep input{width:auto;margin:0}
 .mailact{flex-wrap:wrap;gap:8px}.mailact button{padding:8px 14px!important;font-size:13.5px!important;height:auto!important;border-radius:9px}
 @media(max-width:760px){tr.lrow .c-ph .mailbtn{margin:6px 0 0;padding:6px 12px;font-size:13px}.mailact button{flex:1 1 45%}}
 .tplcard{margin-top:14px}.tplcard textarea{display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:13.5px;resize:vertical}
@@ -428,6 +450,7 @@ input.note{width:190px;padding:5px 7px;border:1px solid var(--line);border-radiu
   .range{width:100%;height:42px}
   .range input{flex:1;width:auto;height:40px;font-size:14px}
   .form .field:has(.switch){width:auto;flex:1 1 45%}
+  .ms .msb{width:100%;max-width:none;height:42px;font-size:15px;background:#fff!important;color:var(--ink)!important;box-shadow:none!important}.ms .msb.on{background:#fff7ed!important}.msp{left:0;right:0}
   .field.grow button,#go{height:46px;font-size:15px}
   .lhead{margin:2px 2px 10px}.lhead h2{font-size:19px}
   .cards{grid-template-columns:1fr}
@@ -499,6 +522,12 @@ input.note{width:190px;padding:5px 7px;border:1px solid var(--line);border-radiu
   </div>
   <label class="lf">Subject<input id="mSub" maxlength="250"></label>
   <label class="lf">Message<textarea id="mBody" rows="10" maxlength="20000"></textarea></label>
+  <div class="matt" id="mAtt">
+    <div class="mattTop"><button type="button" class="ghost sm" id="mAttBtn">📎 Attach files</button><span class="muted" id="mAttInfo">PDF, Word, Excel or pictures · up to 5 files, 10 MB in total</span></div>
+    <input type="file" id="mFile" multiple hidden accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.jpg,.jpeg,.png,.gif,.webp,.heic,.zip">
+    <div class="attlist" id="mAttList"></div>
+    <label class="attkeep" id="mKeepRow" hidden><input type="checkbox" id="mKeep" checked> Keep these files attached for my next emails</label>
+  </div>
   <p class="muted msmall">Changes here are only for this email. To change it for every carrier, edit <a id="mReset">your email template</a> in My Account.</p>
   <p class="acmsg err" id="mErr"></p>
   <div class="mact mailact">
@@ -530,6 +559,7 @@ input.note{width:190px;padding:5px 7px;border:1px solid var(--line);border-radiu
         <option value="d:0-2" selected>Brand new (0–2 days)</option>
         <option value="d:0-7">This week (0–7 days)</option>
         <option value="d:7-30">1–4 weeks old</option>
+        <option value="d:0-30">Last 30 days (0–30 days)</option>
         </optgroup>
         <optgroup label="Months">
         <option value="m:1-2">1–2 months old</option>
@@ -578,12 +608,14 @@ input.note{width:190px;padding:5px 7px;border:1px solid var(--line);border-radiu
       <div class="actions"><button class="primary" id="saveList">★ Save list</button><button class="ghost" id="xlsx"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14"/></svg><span>Excel</span></button><button class="ghost" id="csv"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14"/></svg><span>CSV</span></button></div></div>
     <div class="form filters">
       <div class="field wide"><span class="lbl">Search</span><input id="q" placeholder="Name, MC, DOT, phone, city…"></div>
-      <label>State<select id="fState"><option value="">All</option></select></label>
-      <label>Fleet size<select id="fSize"><option value="">All</option><option>1 truck</option><option>2-5 trucks</option><option>6+ trucks</option><option>0 / not listed</option></select></label>
-      <label>Truck type<select id="fType"><option value="">All</option><option>Semi (Tractor-Trailer)</option><option>Box / Straight Truck</option><option>Semi + Box Truck</option><option>Not specified</option><option>No truck listed</option></select></label>
-      <label>Likely trailer<select id="fEquip"><option value="">All</option><option>Dry Van</option><option>Reefer</option><option>Flatbed</option><option>Hopper / Dump</option><option>Car Hauler</option><option>Container</option><option>Livestock</option><option>Hotshot</option><option>Cargo Van</option></select></label>
-      <label>Call status<select id="fCall"><option value="">All</option></select></label>
+      <div class="field"><span class="lbl">State</span><div class="ms" id="fState" data-all="All states"></div></div>
+      <div class="field"><span class="lbl">Fleet size</span><div class="ms" id="fSize" data-all="All sizes"></div></div>
+      <div class="field"><span class="lbl">Truck type</span><div class="ms" id="fType" data-all="All types"></div></div>
+      <div class="field"><span class="lbl">Likely trailer</span><div class="ms" id="fEquip" data-all="All trailers"></div></div>
+      <div class="field"><span class="lbl">Call status</span><div class="ms" id="fCall" data-all="All"></div></div>
+      <label>Contact<select id="fContact"><option value="">Any</option><option value="phone">Has phone</option><option value="email">Has email</option><option value="both">Phone and email</option><option value="noemail">Has email, not emailed yet</option></select></label>
       <div class="field"><span class="lbl">Country</span><label class="switch"><input type="checkbox" id="fUS" checked><span class="track"><span class="knob"></span></span><span class="swtxt">US only</span></label></div>
+      <div class="field"><span class="lbl">Missing details</span><label class="switch" title="FMCSA often has no truck type, trailer or fleet size yet for brand-new carriers. When this is on, those carriers stay in the list instead of being hidden by the Fleet size, Truck type and Likely trailer filters."><input type="checkbox" id="fUnk" checked><span class="track"><span class="knob"></span></span><span class="swtxt">Keep carriers with missing truck details</span></label></div>
       <label>Authority age<select id="fAge">
         <option value="">All ages</option>
         <option value="d:0-7">0–7 days</option>
@@ -600,6 +632,7 @@ input.note{width:190px;padding:5px 7px;border:1px solid var(--line);border-radiu
         <div class="range"><input type="number" id="fAgeMin" min="0" value="2" style="width:56px" aria-label="Minimum months"><span class="arrow">to</span><input type="number" id="fAgeMax" min="0" value="3" style="width:56px" aria-label="Maximum months"></div></div>
     </div>
   </div>
+  <div class="widen" id="widen" hidden></div>
   <div class="panel tablepanel">
     <div class="tablewrap" id="tw"><table id="tbl"><thead></thead><tbody></tbody></table></div>
     <div class="panel-foot tfoot"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>Hover over Age to see the exact grant date. Call status is saved in this browser only. Excel export includes every detail.</span><span class="pager" id="pager"></span><button class="ghost" id="more" hidden>Load more</button></div>
@@ -937,7 +970,7 @@ async function run(){
       return {mc:a.docket_number,dot:a.usdot_number,reason:a.reason,authType:a.op_auth_type.startsWith('Broker')?'Broker':'Carrier',date:a.status_change_date,
         name:c.legal_name||'',dba:c.dba_name||'',officer:c.company_officer_1||'',phone:phone(c.phone),cell,email:(c.email_address||'').toLowerCase(),
         city:c.phy_city||'',state:c.phy_state||'',pu:veh.pu,tract:veh.tract,trucks:veh.trucks,trail:veh.trail,drivers:n(c.total_drivers),
-        vtype:veh.v,equip:lk.equip,cargo:lk.cargo,size,found:!!c.dot_number,age:ageOf(a.status_change_date),
+        vtype:veh.v,equip:lk.equip,cargo:lk.cargo,size,found:!!c.dot_number,full:!!c.dot_number&&!c._sms&&!c._backup,age:ageOf(a.status_change_date),
         now:(L=>L?L.op_auth_status:'Unknown')(latest[a.docket_number]),
         nowWhy:(L=>L&&L.status_change_date>a.status_change_date?`${L.reason} (${fd(L.status_change_date)})`:'')(latest[a.docket_number])};
     };
@@ -965,7 +998,7 @@ async function run(){
       const bg=async()=>{while(ch.length&&!stop&&myRun===RUN_ID){const ids=ch.shift();
         try{const rows=await getJSON(`${API}${CENSUS}.json?$select=${CENSUS_FIELDS}&$limit=2000&$where=${encodeURIComponent(`dot_number in(${ids.map(d=>`'${d}'`).join(',')})`)}`,25000,1);
           if(myRun!==RUN_ID)return; rows.forEach(r=>{census[r.dot_number]=r;CC[r.dot_number]=r;ccDirty=true});ok++;fails=0;dirty=true;paint(false);}
-        catch(e){fails++;if(fails>=2)stop=true;else ch.push(ids);}
+        catch(e){fails++;if(fails>=5)stop=true;else{ch.push(ids);await new Promise(r=>setTimeout(r,Math.min(30000,2500*2**fails)))}}
         note();}};
       Promise.all([bg(),bg()]).then(()=>{if(myRun!==RUN_ID)return;ccSave();paint(true);
         if(!stop){const sm2=dots.filter(d=>census[d]&&census[d]._sms).length,bk2=dots.filter(d=>census[d]&&census[d]._backup).length;
@@ -976,12 +1009,37 @@ async function run(){
   $('go').disabled=false;
 }
 
+// ---- multi-choice filters (pick several states, truck types, trailers…) ----
+const MS={};
+const msSel=id=>MS[id]?MS[id].sel:new Set();
+function msLabel(id){const m=MS[id],el=$(id),b=el.querySelector('.msb');if(!b)return;const a=[...m.sel];
+  b.className='msb'+(a.length?' on':'');b.querySelector('span').textContent=!a.length?el.dataset.all:a.length<=2?a.join(', '):`${a.slice(0,2).join(', ')} +${a.length-2}`;}
+function msInit(id,opts,counts){const m=MS[id]||(MS[id]={sel:new Set()});m.opts=opts;m.sel=new Set([...m.sel].filter(x=>opts.includes(x)));
+  const el=$(id);el.innerHTML=`<button type="button" class="msb"><span></span><i>▾</i></button><div class="msp" hidden><div class="msh">${opts.length>12?'<input placeholder="Type to find…" aria-label="Find">':''}<a data-a="none">Clear</a></div>${opts.map(o=>`<label><input type="checkbox" value="${esc(o)}"${m.sel.has(o)?' checked':''}> ${esc(o)}${counts&&counts[o]!=null?`<small>${counts[o]}</small>`:''}</label>`).join('')}</div>`;
+  msLabel(id);}
+document.addEventListener('click',e=>{const b=e.target.closest('.msb');
+  document.querySelectorAll('.msp').forEach(p=>{if(p.previousElementSibling!==b&&!p.contains(e.target))p.hidden=true});
+  if(b){const p=b.nextElementSibling;p.hidden=!p.hidden;const f=p.querySelector('.msh input');if(!p.hidden&&f)f.focus();return}
+  const a=e.target.closest('.msp [data-a]');if(a){const ms=a.closest('.ms');MS[ms.id].sel.clear();ms.querySelectorAll('.msp input[type=checkbox]').forEach(c=>c.checked=false);msLabel(ms.id);shown=PAGE;render()}});
+document.addEventListener('change',e=>{const c=e.target.closest('.msp input[type=checkbox]');if(!c)return;const id=c.closest('.ms').id;
+  if(c.checked)MS[id].sel.add(c.value);else MS[id].sel.delete(c.value);msLabel(id);shown=PAGE;render()});
+document.addEventListener('input',e=>{const f=e.target.closest('.msh input');if(!f)return;const q=f.value.trim().toLowerCase();
+  f.closest('.msp').querySelectorAll('label').forEach(l=>l.hidden=!!q&&!l.textContent.toLowerCase().includes(q))});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.msp').forEach(p=>p.hidden=true)});
+const SIZES=['1 truck','2-5 trucks','6+ trucks','0 / not listed'],TYPES=['Semi (Tractor-Trailer)','Box / Straight Truck','Semi + Box Truck','Not specified','No truck listed'],
+  EQUIPS=['Dry Van','Reefer','Flatbed','Hopper / Dump','Car Hauler','Container','Livestock','Hotshot','Cargo Van'];
 function buildFilters(){
   $('fAge').value=''; $('fAgeCustom').hidden=true;
+  const cnt=k=>DATA.reduce((o,d)=>{o[d[k]]=(o[d[k]]||0)+1;return o},{});
   const st=[...new Set(DATA.map(d=>d.state).filter(Boolean))].sort();
-  $('fState').innerHTML='<option value="">All</option>'+st.map(s=>`<option>${s}</option>`).join('');
-  $('fCall').innerHTML='<option value="">All</option>'+CALL.map(s=>`<option>${s}</option>`).join('');
+  msInit('fState',st,cnt('state')); msInit('fSize',SIZES,cnt('size')); msInit('fType',TYPES,cnt('vtype'));
+  msInit('fEquip',EQUIPS,EQUIPS.reduce((o,e)=>{o[e]=DATA.filter(d=>d.equip.includes(e)).length;return o},{}));
+  msInit('fCall',CALL);
 }
+// carriers whose truck details FMCSA has not filled in yet (very new, or main company file was busy)
+const typeUnk=d=>!d.full||d.vtype==='Not specified'||d.vtype==='No truck listed';
+const equipUnk=d=>!d.full||d.equip==='Not specified';
+const sizeUnk=d=>d.size==='0 / not listed';
 const SIZE_ORDER={'1 truck':0,'2-5 trucks':1,'6+ trucks':2,'0 / not listed':3};
 function ageOk(d){
   const v=$('fAge').value; if(!v) return true;
@@ -993,9 +1051,14 @@ function ageOk(d){
   return v==='custom'||unit==='m'?(x>=mn&&x<mx+(v==='custom'?1e-9:0)):(x>=mn&&x<=mx);
 }
 function filtered(){
-  const q=$('q').value.trim().toLowerCase(), S=$('fState').value, Z=$('fSize').value, T=$('fType').value, E=$('fEquip').value, C=$('fCall').value, us=$('fUS').checked;
-  let r=DATA.filter(d=>(!S||d.state===S)&&(!Z||d.size===Z)&&(!T||d.vtype===T)&&(!E||d.equip.includes(E))&&(!us||!d.state||US_STATES.has(d.state))
-    &&(!C||(memory[d.dot]||'Not Called')===C)&&ageOk(d)
+  return filterRows(DATA,$('fUnk').checked);
+}
+function filterRows(rows,keepUnk){
+  const q=$('q').value.trim().toLowerCase(), S=msSel('fState'), Z=msSel('fSize'), T=msSel('fType'), E=[...msSel('fEquip')], C=msSel('fCall'), us=$('fUS').checked, K=$('fContact').value;
+  let r=rows.filter(d=>(!S.size||S.has(d.state))&&(!Z.size||Z.has(d.size)||(keepUnk&&sizeUnk(d)))&&(!T.size||T.has(d.vtype)||(keepUnk&&typeUnk(d)))
+    &&(!E.length||E.some(e=>d.equip.includes(e))||(keepUnk&&equipUnk(d)))&&(!us||!d.state||US_STATES.has(d.state))
+    &&(!C.size||C.has(memory[d.dot]||'Not Called'))&&ageOk(d)
+    &&(!K||(K==='phone'?!!(d.phone||d.cell):K==='email'?!!d.email:K==='both'?!!((d.phone||d.cell)&&d.email):!!d.email&&!EMAILED[d.email]))
     &&(!q||[d.name,d.dba,d.mc,d.dot,d.phone,d.cell,d.email,d.city,d.officer].join(' ').toLowerCase().includes(q)));
   const key=sortKey;
   r.sort((a,b)=>{let x=a[key],y=b[key]; if(key==='size'){x=SIZE_ORDER[x];y=SIZE_ORDER[y]}
@@ -1008,6 +1071,7 @@ let EMAILED={};try{EMAILED=JSON.parse(localStorage.getItem('lhEmailed')||'{}')}c
 const telBtn=n=>{const t=String(n||'').replace(/[^\d+]/g,'');return t.length>=10?`<a class="callbtn" href="tel:${t}" aria-label="Call ${esc(n)}"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>Call</a>`:''};
 function render(){
   const all=filtered(); const r=all.slice(0,shown);
+  const unkOn=$('fUnk').checked, T=msSel('fType').size||msSel('fEquip').size, Z=msSel('fSize').size;
   $('tbl').querySelector('thead').innerHTML='<tr>'+COLS.map(([h,k])=>`<th data-k="${k||''}">${h}${k===sortKey?(sortDir>0?' ▲':' ▼'):''}</th>`).join('')+'</tr>';
   $('tbl').querySelector('tbody').innerHTML=r.map((d,i)=>`<tr class="lrow">
     <td class="muted c-n">${i+1}</td>
@@ -1016,10 +1080,12 @@ function render(){
     <td class="c-ph">${telBtn(d.phone||d.cell)}${d.phone?cp(d.phone):''}${d.cell?`<div class="sub">Cell ${cp(d.cell)}</div>`:''}<div class="sub">${d.email?cp(d.email):''}${d.email?mailBtn(d.email,d.name,d.officer,d.mc,d.dot):''}</div></td>
     <td class="c-loc">${esc(d.city)}${d.state?', '+esc(d.state):''}</td>
     <td class="num c-pu"><b>${d.pu}</b></td>
-    <td class="c-sz">${esc(d.size)}</td><td class="c-age" style="white-space:nowrap" title="Granted ${fd(d.date)} · ${d.age} days">${ageLabel(d.date)}</td><td class="c-now"><span class="st ${d.now==='Active'?'ok':d.now==='Unknown'?'':'bad'}">${esc(d.now)}</span>${d.nowWhy?`<div class="sub">${esc(d.nowWhy)}</div>`:''}</td>
+    <td class="c-sz">${esc(d.size)}${unkOn&&((T&&typeUnk(d))||(Z&&sizeUnk(d)))?'<div class="unk" title="FMCSA has not filled in truck type or fleet size for this carrier yet. Ask on the call.">details not in FMCSA yet</div>':''}</td><td class="c-age" style="white-space:nowrap" title="Granted ${fd(d.date)} · ${d.age} days">${ageLabel(d.date)}</td><td class="c-now"><span class="st ${d.now==='Active'?'ok':d.now==='Unknown'?'':'bad'}">${esc(d.now)}</span>${d.nowWhy?`<div class="sub">${esc(d.nowWhy)}</div>`:''}</td>
     <td class="c-call"><select data-dot="${esc(d.dot)}">${CALL.map(c=>`<option${(memory[d.dot]||'Not Called')===c?' selected':''}>${c}</option>`).join('')}</select></td>
     <td class="c-safer"><a href="https://safer.fmcsa.dot.gov/query.asp?searchtype=ANY&query_type=queryCarrierSnapshot&query_param=USDOT&query_string=${encodeURIComponent(d.dot)}" target="_blank" rel="noopener"><span class="mlbl">SAFER </span>Open</a></td></tr>`).join('');
-  $('count').textContent=`${all.length} match the filters (of ${DATA.length} total)`+(all.length>r.length?` — showing first ${r.length}. Download Excel gets all ${all.length}.`:'');
+  const strict=unkOn&&(T||Z)?filterRows(DATA,false).length:all.length;
+  $('count').textContent=`${all.length} match the filters (of ${DATA.length} total)`+(all.length>strict?` · ${all.length-strict} of them have no truck details in FMCSA yet`:'')+(all.length>r.length?` — showing first ${r.length}. Download Excel gets all ${all.length}.`:'');
+  paintWiden(all.length);
   $('more').hidden=all.length<=r.length; $('more').textContent=`Load ${Math.min(PAGE,all.length-r.length)} more`;
   $('pager').textContent=`Showing ${r.length} of ${all.length}`+(all.length>r.length?' · scroll down for more':'');
   const cnt=(f)=>all.filter(f).length;
@@ -1027,6 +1093,24 @@ function render(){
     [cnt(d=>d.size==='2-5 trucks'),'Small fleets (2-5)'],[cnt(d=>d.vtype.startsWith('Semi')),'Semi trucks'],[cnt(d=>d.vtype.includes('Box')),'Box trucks'],
     [cnt(d=>memory[d.dot]==='Signed Up'),'Signed up']].map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('');
 }
+// few leads? offer one-click ways to get more
+const WIDER={'d:0-2':'d:0-7','d:0-7':'d:0-30','d:7-30':'d:0-30'};
+function filtersOn(){return ['fState','fSize','fType','fEquip','fCall'].some(id=>msSel(id).size)||$('q').value.trim()||$('fContact').value||$('fAge').value}
+function paintWiden(n){const w=$('widen');if(!DATA.length||n>=50){w.hidden=true;return}
+  const b=[];
+  if(!$('fUnk').checked){const more=filterRows(DATA,true).length;if(more>n)b.push(`<button class="ghost" data-w="unk">Keep carriers with missing truck details (+${more-n})</button>`)}
+  if(filtersOn()&&DATA.length>n)b.push(`<button class="ghost" data-w="clear">Clear filters (${DATA.length} leads)</button>`);
+  const nx=WIDER[$('age').value];if(nx){const o=$('age').querySelector(`option[value="${nx}"]`);b.push(`<button class="primary" data-w="age" data-v="${nx}">Search ${esc(o?o.textContent:nx)}</button>`)}
+  else if($('age').value==='dates')b.push(`<button class="primary" data-w="back">Search 7 more days back</button>`);
+  if($('reason').value==='Granted')b.push(`<button class="ghost" data-w="rein">Add reinstated carriers</button>`);
+  if(!b.length){w.hidden=true;return}
+  w.innerHTML=`<b>Only ${n} lead${n===1?'':'s'} here. Get more:</b>`+b.join('');w.hidden=false;}
+$('widen').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;const k=b.dataset.w;
+  if(k==='unk'){$('fUnk').checked=true;shown=PAGE;render()}
+  else if(k==='clear'){['fState','fSize','fType','fEquip','fCall'].forEach(id=>MS[id]&&MS[id].sel.clear());buildFilters();$('q').value='';$('fContact').value='';shown=PAGE;render()}
+  else if(k==='age'){$('age').value=b.dataset.v;applyAge();run()}
+  else if(k==='back'){const d=new Date($('from').value+'T12:00');d.setDate(d.getDate()-7);$('from').value=localISO(d);run()}
+  else if(k==='rein'){$('reason').value='both';run()}});
 function rowsForExport(){
   return filtered().map(d=>({'MC Number':d.mc,'DOT Number':d.dot,'Company Name':d.name,'DBA Name':d.dba,'Owner / Officer':d.officer,'Phone':d.phone,'Cell Phone':d.cell,'Email':d.email,
     'City':d.city,'State':d.state,'Total Trucks':d.pu,'Semi Tractors':d.tract,'Box / Straight Trucks':d.trucks,'Trailers':d.trail,'Drivers':d.drivers,'Truck Type':d.vtype,
@@ -1058,7 +1142,7 @@ window.addEventListener('scroll',()=>{if(!matchMedia('(max-width:760px)').matche
 $('tw').addEventListener('scroll',e=>{const t=e.target; if(!$('more').hidden && t.scrollTop+t.clientHeight>t.scrollHeight-200){shown+=PAGE;render()}});
 $('fAge').addEventListener('change',()=>{$('fAgeCustom').hidden=$('fAge').value!=='custom'});
 ['fAgeMin','fAgeMax'].forEach(id=>$(id).addEventListener('input',()=>{shown=PAGE;render()}));
-['q','fState','fSize','fType','fEquip','fCall','fUS','fAge'].forEach(id=>$(id).addEventListener(id==='q'?'input':'change',()=>{shown=PAGE;render()}));
+['q','fContact','fUS','fUnk','fAge'].forEach(id=>$(id).addEventListener(id==='q'?'input':'change',()=>{shown=PAGE;render()}));
 $('tbl').addEventListener('click',e=>{const th=e.target.closest('th'); if(!th||!th.dataset.k) return; const k=th.dataset.k; sortDir=k===sortKey?-sortDir:1; sortKey=k; render()});
 $('tbl').addEventListener('change',e=>{const s=e.target.closest('select[data-dot]'); if(!s) return; memory[s.dataset.dot]=s.value; saveMem(); if(window.lhMarkInLists)lhMarkInLists(s.dataset.dot,s.value); render()});
 
@@ -1291,7 +1375,7 @@ $('lkGo').onclick=lookup;
 getJSON(`${API}${CENSUS}.json?$select=count(*) as n`).then(r=>{const v=+r[0].n;if(v)$('recCount').textContent=(v/1e6).toFixed(1).replace(/\.0$/,'')+'M+'}).catch(()=>{}); $('lk').addEventListener('keydown',e=>{if(e.key==='Enter')lookup()});
 
 // ---- live update check (works when hosted on the web) ----
-const APP_VERSION='2026.12.04-1';
+const APP_VERSION='2026.12.11-1';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   xhrJSON('version.json?t='+Date.now(),10000).then(v=>{
@@ -1372,7 +1456,7 @@ $('pwForm').onsubmit=async e=>{e.preventDefault();if(!await ensureSession())retu
   if(error) return toast(friendly(error)); $('pwModal').hidden=true; toast('Password updated');};
 $('signOut').onclick=async()=>{await sb.auth.signOut();};
 
-async function enter(user){
+async function enter(user){ATT=[];
   me=user; $('auth').hidden=true; $('who').hidden=false;
   paintUser(user);
   track(null);
@@ -1381,7 +1465,7 @@ async function enter(user){
   $('tabAdmin').hidden=!isAdmin; paintUser(user);
   await loadLists();
 }
-function leave(){capInit();me=null;isAdmin=false;clearInterval(hb);LISTS=[];$('who').hidden=true;$('tabAdmin').hidden=true;
+function leave(){capInit();me=null;ATT=[];isAdmin=false;clearInterval(hb);LISTS=[];$('who').hidden=true;$('tabAdmin').hidden=true;
   $('aLoading').hidden=true;$('aForms').hidden=false;$('auth').hidden=false;$('inPass').value='';showView('findView');}
 
 // ---- views / tabs ----
@@ -1395,6 +1479,9 @@ Object.entries(VIEWS).forEach(([t,s])=>$(t).onclick=()=>showView(s));
 // ---- saved lists (IndexedDB, this browser) ----
 let LISTS=[], cur=null;
 const db=()=>new Promise((res,rej)=>{const r=indexedDB.open('leadsHunter',1);r.onupgradeneeded=()=>r.result.createObjectStore('lists',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+// email attachments live in their own small database (so the lists database never needs an upgrade)
+let FDB=null;const fdb=()=>FDB||(FDB=new Promise((res,rej)=>{const r=indexedDB.open('leadsHunterMail',1);r.onupgradeneeded=()=>r.result.createObjectStore('mailfiles',{keyPath:'owner'});r.onsuccess=()=>res(r.result);r.onerror=()=>{FDB=null;rej(r.error)}}));
+const ftx=async(mode,fn)=>{const d=await fdb();return new Promise((res,rej)=>{const t=d.transaction('mailfiles',mode);const q=fn(t.objectStore('mailfiles'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})};
 const tx=async(mode,fn)=>{const d=await db();return new Promise((res,rej)=>{const t=d.transaction('lists',mode);const q=fn(t.objectStore('lists'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})};
 async function loadLists(){try{const all=await tx('readonly',s=>s.getAll());LISTS=(all||[]).filter(l=>l.owner===me.id).sort((a,b)=>b.created-a.created)}catch(e){LISTS=[]}
   LISTS.forEach(l=>{if(syncFromMemory(l))persist(l,true)});
@@ -1592,7 +1679,7 @@ function openMail(b){if(!me)return;const nm=(me.user_metadata&&me.user_metadata.
   const v={company:tcase(b.dataset.co)||'your company',owner:(tcase(b.dataset.ow).split(/\s+/)[0])||'there',mc:b.dataset.mc||('DOT '+b.dataset.dot),dot:b.dataset.dot,my_name:nm,my_email:me.email};
   MAILTO={to:b.dataset.to,v,btn:b};const t=getTpl();
   $('mTo').textContent=b.dataset.to;$('mSub').value=fill(t.sub,v);$('mBody').value=fill(t.body,v);$('mErr').textContent='';
-  $('mailModal').hidden=false;paintMailState();gStatus(true);}
+  $('mailModal').hidden=false;paintMailState();gStatus(true);if(!ATT.length)attLoad();else paintAtt();}
 document.addEventListener('click',e=>{const b=e.target.closest('.mailbtn');if(!b)return;e.preventDefault();e.stopPropagation();openMail(b)},true);
 // keep the user's edits as their template (names put back as placeholders)
 function saveTpl(){return;if(!MAILTO)return;const back=x=>{let o=x;Object.entries(MAILTO.v).forEach(([k,val])=>{if(val&&String(val).length>2)o=o.split(val).join('{'+k+'}')});return o};
@@ -1625,14 +1712,48 @@ $('gDisc').onclick=async()=>{if(!confirm('Disconnect Gmail? Leads Hunter will no
 function paintMailState(){const c=GST&&GST.connected;$('mConnect').hidden=!!c||(GST&&GST.ready===false);
   $('mFrom').textContent=c?GST.gmail:'Your Gmail (not connected yet)';
   $('mInfo').innerHTML=GST&&GST.ready===false?'Email sending is being set up. Please check back soon.':c?`Sends from your Gmail. Replies come to your inbox. Sent today: <b>${GST.sentToday||0}</b> of ${GST.limit||200}.`:'Connect your Gmail below to send.';
-  $('mSend').disabled=!c||(GST&&GST.ready===false);}
+  $('mSend').disabled=!c||(GST&&GST.ready===false);
+  // file sending needs the updated server function; hide the box until it answers that it can
+  $('mAtt').hidden=!!(GST&&!GST.err&&!(GST.features||[]).includes('attach'));}
 $('mConnBtn').onclick=async()=>{$('mErr').textContent='';try{await connectGmail();paintMailState()}catch(e){$('mErr').textContent=e.message}};
 $('mSend').onclick=async()=>{const sub=$('mSub').value.trim(),body=$('mBody').value;if(!sub||!body.trim()){$('mErr').textContent='Please write a subject and a message.';return}
   $('mErr').textContent='';$('mSend').disabled=true;$('mSend').textContent='Sending…';
-  try{const r=await gcall('send',{to:MAILTO.to,subject:sub,body});GST={...GST,sentToday:r.sentToday};sent();toast(`Email sent to ${MAILTO.to}`)}
+  if(ATT.length&&!(GST&&(GST.features||[]).includes('attach'))){$('mErr').textContent='Sending files needs the latest server update. Remove the files to send without them, or ask your admin.';$('mSend').textContent='Send email';paintMailState();return}
+  try{const r=await gcall('send',{to:MAILTO.to,subject:sub,body,attachments:ATT.length?ATT.map(f=>({name:f.name,type:f.type,data:f.data})):undefined});
+    if(ATT.length&&r.attached!==ATT.length)throw new Error('The email was sent, but without the files (server is out of date). Please tell your admin.');
+    GST={...GST,sentToday:r.sentToday};sent();toast(`Email sent to ${esc(MAILTO.to)}${ATT.length?` with ${ATT.length} file${ATT.length>1?'s':''}`:''}`);
+    if(!$('mKeep').checked){ATT=[];paintAtt()}}
   catch(e){$('mErr').textContent=e.message;if(e.data&&e.data.needConnect){GST={...GST,connected:false};}if(e.data&&e.data.sentToday!=null)GST={...GST,sentToday:e.data.sentToday}}
   finally{$('mSend').textContent='Send email';paintMailState()}};
 $('mReset').onclick=()=>{$('mailModal').hidden=true;showView('accountView');setTimeout(()=>$('tSub').scrollIntoView({block:'center'}),50)};
+// ---- email attachments (kept in this browser so the same files go with every email) ----
+let ATT=[];const ATT_MAX=5,ATT_BYTES=10*1024*1024;
+const kb=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+const BAD_EXT=/\.(ade|adp|apk|appx|bat|cab|chm|cmd|com|cpl|dll|dmg|exe|hta|ins|isp|iso|jar|js|jse|lib|lnk|mde|msc|msi|msp|mst|nsh|pif|ps1|scr|sct|shb|sys|vb|vbe|vbs|vxd|wsc|wsf|wsh)$/i;
+function fileB64(f){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]||'');r.onerror=()=>rej(new Error('Could not read '+f.name));r.readAsDataURL(f)})}
+async function attSave(){if(!me)return;try{if($('mKeep').checked)await ftx('readwrite',s=>s.put({owner:me.id,files:ATT,keep:true}));else await ftx('readwrite',s=>s.delete(me.id))}catch(e){}}
+async function attLoad(){ATT=[];if(!me)return;try{const r=await ftx('readonly',s=>s.get(me.id));if(r&&r.files){ATT=r.files;$('mKeep').checked=r.keep!==false}}catch(e){}paintAtt()}
+function paintAtt(){const tot=ATT.reduce((a,f)=>a+f.size,0);
+  $('mAttList').innerHTML=ATT.map((f,i)=>`<span class="att" title="${esc(f.name)}">📄 <b>${esc(f.name)}</b><small>${kb(f.size)}</small><button type="button" data-rm="${i}" aria-label="Remove ${esc(f.name)}">×</button></span>`).join('');
+  $('mKeepRow').hidden=!ATT.length;
+  $('mAttInfo').textContent=ATT.length?`${ATT.length} file${ATT.length>1?'s':''} · ${kb(tot)} of 10 MB`:'PDF, Word, Excel or pictures · up to 5 files, 10 MB in total';
+  $('mAttBtn').textContent=ATT.length?'📎 Add more':'📎 Attach files';}
+async function addFiles(list){$('mErr').textContent='';
+  for(const f of [...list]){
+    if(ATT.length>=ATT_MAX){$('mErr').textContent=`You can attach up to ${ATT_MAX} files.`;break}
+    if(BAD_EXT.test(f.name)){$('mErr').textContent=`Gmail does not allow this type of file: ${f.name}`;continue}
+    if(!f.size){$('mErr').textContent=`${f.name} is empty.`;continue}
+    if(ATT.reduce((a,x)=>a+x.size,0)+f.size>ATT_BYTES){$('mErr').textContent=`${f.name} is too big. All files together must be under 10 MB.`;continue}
+    if(ATT.some(x=>x.name===f.name&&x.size===f.size))continue;
+    try{ATT.push({name:f.name,type:f.type||'application/octet-stream',size:f.size,data:await fileB64(f)})}catch(e){$('mErr').textContent=e.message}}
+  paintAtt();attSave();}
+$('mAttBtn').onclick=()=>$('mFile').click();
+$('mFile').onchange=e=>{addFiles(e.target.files);e.target.value=''};
+$('mAttList').onclick=e=>{const b=e.target.closest('[data-rm]');if(!b)return;ATT.splice(+b.dataset.rm,1);paintAtt();attSave()};
+$('mKeep').onchange=attSave;
+['dragenter','dragover'].forEach(t=>$('mAtt').addEventListener(t,e=>{e.preventDefault();$('mAtt').classList.add('drag')}));
+['dragleave','drop'].forEach(t=>$('mAtt').addEventListener(t,e=>{e.preventDefault();$('mAtt').classList.remove('drag')}));
+$('mAtt').addEventListener('drop',e=>{if(e.dataTransfer&&e.dataTransfer.files.length)addFiles(e.dataTransfer.files)});
 // ---- email template editor (My Account) ----
 function paintTpl(){const t=getTpl();$('tSub').value=t.sub;$('tBody').value=t.body;$('tPreview').hidden=true;$('tMsg').textContent=''}
 let lastField='tBody';['tSub','tBody'].forEach(id=>$(id).addEventListener('focus',()=>lastField=id));

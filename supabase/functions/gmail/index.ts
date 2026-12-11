@@ -2,10 +2,15 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 // Send email to carriers from the signed-in user's own Gmail.
-// Actions (POST JSON): status | connect {code} | send {to, subject, body} | disconnect
+// Actions (POST JSON): status | connect {code} | send {to, subject, body, attachments?} | disconnect
+// attachments: [{name, type, data (base64)}], up to MAX_FILES files and MAX_BYTES in total
 // Needs Edge Function secret GOOGLE_CLIENT_SECRET. Only scope used: gmail.send (+ openid email to know the address).
 const CLIENT_ID = "928316853435-t96rv9e404dfc1kdr5a15ppknjs45mhs.apps.googleusercontent.com";
 const DAILY_LIMIT = 200;
+const MAX_FILES = 5, MAX_BYTES = 10 * 1024 * 1024; // Gmail allows 25 MB per email; 10 MB keeps uploads quick
+// Gmail refuses these file types, so stop them early with a clear message
+const BLOCKED = /\.(ade|adp|apk|appx|bat|cab|chm|cmd|com|cpl|dll|dmg|exe|hta|ins|isp|iso|jar|js|jse|lib|lnk|mde|msc|msi|msp|mst|nsh|pif|ps1|scr|sct|shb|sys|vb|vbe|vbs|vxd|wsc|wsf|wsh)$/i;
+const FEATURES = ["attach"];
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -25,21 +30,56 @@ function startOfNYDay(): string {
 }
 function b64utf8(s: string) { const b = new TextEncoder().encode(s); let out = ""; for (let i = 0; i < b.length; i += 0x8000) out += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(out); }
 const encHeader = (s: string) => /^[\x20-\x7e]*$/.test(s) ? s : `=?UTF-8?B?${b64utf8(s)}?=`;
-function buildMime(fromName: string, from: string, to: string, subject: string, body: string) {
+type Att = { name: string; type: string; data: string; size: number };
+const wrap76 = (b64: string) => b64.replace(/(.{76})/g, "$1\r\n");
+function buildMime(fromName: string, from: string, to: string, subject: string, body: string, atts: Att[] = []) {
   const name = fromName.replace(/["\r\n]/g, "").slice(0, 80);
-  const lines = [
+  const head = [
     `From: ${name ? `${encHeader(`"${name}"`)} ` : ""}<${from}>`,
     `To: <${to}>`,
     `Subject: ${encHeader(subject.replace(/[\r\n]+/g, " "))}`,
     "MIME-Version: 1.0",
-    'Content-Type: text/plain; charset="UTF-8"',
-    "Content-Transfer-Encoding: base64",
-    "",
-    b64utf8(body.replace(/\r?\n/g, "\r\n")).replace(/(.{76})/g, "$1\r\n"),
   ];
-  const raw = new TextEncoder().encode(lines.join("\r\n"));
+  const text = wrap76(b64utf8(body.replace(/\r?\n/g, "\r\n")));
+  let lines: string[];
+  if (!atts.length) {
+    lines = [...head, 'Content-Type: text/plain; charset="UTF-8"', "Content-Transfer-Encoding: base64", "", text];
+  } else {
+    const bd = "lh_" + crypto.randomUUID().replace(/-/g, "");
+    lines = [...head, `Content-Type: multipart/mixed; boundary="${bd}"`, "", `--${bd}`,
+      'Content-Type: text/plain; charset="UTF-8"', "Content-Transfer-Encoding: base64", "", text];
+    for (const a of atts) {
+      const fn = encHeader(a.name);
+      lines.push(`--${bd}`, `Content-Type: ${a.type}; name="${fn}"`, `Content-Disposition: attachment; filename="${fn}"`,
+        "Content-Transfer-Encoding: base64", "", wrap76(a.data));
+    }
+    lines.push(`--${bd}--`, "");
+  }
+  return lines.join("\r\n");
+}
+const b64url = (mime: string) => {
+  const raw = new TextEncoder().encode(mime);
   let s = ""; for (let i = 0; i < raw.length; i += 0x8000) s += String.fromCharCode(...raw.subarray(i, i + 0x8000));
   return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+};
+// check the files the browser sent; returns an error text or the clean list
+function readAttachments(list: unknown): string | Att[] {
+  if (list == null) return [];
+  if (!Array.isArray(list)) return "Attachments were not sent correctly.";
+  if (list.length > MAX_FILES) return `You can attach up to ${MAX_FILES} files.`;
+  const out: Att[] = []; let total = 0;
+  for (const f of list as any[]) {
+    const name = String(f?.name || "").replace(/[\r\n"\\/]/g, "_").replace(/^\.+/, "").trim().slice(0, 120) || "file";
+    if (BLOCKED.test(name)) return `Gmail does not allow this type of file: ${name}`;
+    const type = /^[\w.+-]+\/[\w.+-]+$/.test(String(f?.type || "")) ? String(f.type) : "application/octet-stream";
+    const data = String(f?.data || "").replace(/\s+/g, "");
+    if (!data || !/^[A-Za-z0-9+/]+={0,2}$/.test(data) || data.length % 4) return `The file ${name} could not be read. Please attach it again.`;
+    const size = data.length / 4 * 3 - (data.endsWith("==") ? 2 : data.endsWith("=") ? 1 : 0);
+    total += size;
+    if (total > MAX_BYTES) return `Attachments are too big. The total must be under ${MAX_BYTES / 1048576} MB.`;
+    out.push({ name, type, data, size });
+  }
+  return out;
 }
 async function googleToken(params: Record<string, string>) {
   const r = await fetch("https://oauth2.googleapis.com/token", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(params) });
@@ -74,7 +114,7 @@ Deno.serve(async (req) => {
 
   if (body.action === "status") {
     const g = await row();
-    return json({ connected: !!g, gmail: g?.gmail || null, sentToday: await sentToday(), limit: DAILY_LIMIT, ready: !!secret });
+    return json({ connected: !!g, gmail: g?.gmail || null, sentToday: await sentToday(), limit: DAILY_LIMIT, ready: !!secret, features: FEATURES, maxFiles: MAX_FILES, maxBytes: MAX_BYTES });
   }
   if (!secret) return json({ error: "Gmail sending is not set up yet (missing Google client secret)." }, 503);
 
@@ -108,6 +148,8 @@ Deno.serve(async (req) => {
     if (!EMAIL_RE.test(to)) return json({ error: "The carrier email address does not look right." }, 400);
     if (!subject || subject.length > 250) return json({ error: "Please write a subject (up to 250 characters)." }, 400);
     if (!text.trim() || text.length > 20000) return json({ error: "Please write a message (up to 20,000 characters)." }, 400);
+    const atts = readAttachments(body.attachments);
+    if (typeof atts === "string") return json({ error: atts }, 400);
     const g = await row(); if (!g) return json({ error: "Connect your Gmail first (My Account → Gmail).", needConnect: true }, 400);
     const n = await sentToday(); if (n >= DAILY_LIMIT) return json({ error: `You have sent ${DAILY_LIMIT} emails today, the daily limit. You can send more tomorrow.`, sentToday: n, limit: DAILY_LIMIT }, 429);
     const t = await googleToken({ client_id: CLIENT_ID, client_secret: secret, refresh_token: g.refresh_token, grant_type: "refresh_token" });
@@ -116,8 +158,11 @@ Deno.serve(async (req) => {
       return json({ error: "Google is not answering right now. Please try again in a minute." }, 502);
     }
     const name = String(user.user_metadata?.full_name || "");
-    const raw = buildMime(name, g.gmail, to, subject, text);
-    const r = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", { method: "POST", headers: { Authorization: `Bearer ${t.j.access_token}`, "Content-Type": "application/json" }, body: JSON.stringify({ raw }) });
+    const mime = buildMime(name, g.gmail, to, subject, text, atts);
+    // with files the whole email is uploaded as-is (Gmail accepts up to 35 MB this way)
+    const r = atts.length
+      ? await fetch("https://gmail.googleapis.com/upload/gmail/v1/users/me/messages/send?uploadType=media", { method: "POST", headers: { Authorization: `Bearer ${t.j.access_token}`, "Content-Type": "message/rfc822" }, body: mime })
+      : await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", { method: "POST", headers: { Authorization: `Bearer ${t.j.access_token}`, "Content-Type": "application/json" }, body: JSON.stringify({ raw: b64url(mime) }) });
     const sj = await r.json().catch(() => ({}));
     if (!r.ok) {
       const msg = sj?.error?.message || `HTTP ${r.status}`;
@@ -128,7 +173,7 @@ Deno.serve(async (req) => {
     const lg = await db.from("lh_email_log").insert({ user_id: user.id, to_email: to, gmail_id: sj.id || null });
     if (lg.error) console.error("email log failed", lg.error.message);
     await db.from("lh_events").insert({ user_id: user.id, kind: "email" });
-    return json({ sent: true, id: sj.id, sentToday: n + 1, limit: DAILY_LIMIT, from: g.gmail });
+    return json({ sent: true, id: sj.id, sentToday: n + 1, limit: DAILY_LIMIT, from: g.gmail, attached: atts.length });
   }
   return json({ error: "Unknown action" }, 400);
   } catch (e) {

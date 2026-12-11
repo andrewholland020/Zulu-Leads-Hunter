@@ -1,6 +1,6 @@
 # Zulu Logistics Leads Hunter: Handbook
 
-Last updated: Dec 3, 2026 · Live version `2026.12.03-2`
+Last updated: Dec 11, 2026 · Live version `2026.12.11-1`
 
 ## 1. What it is
 
@@ -15,7 +15,7 @@ It pulls brand-new motor-carrier authorities from FMCSA (Motus) every day and ad
 
 | Tab | What it does |
 |---|---|
-| **Find New Carriers** | Search new authorities by age (e.g. 0–2 days, this week, months, years) or exact dates. Filters: state, fleet size, truck type, likely trailer, call status, US only, authority age. Call status per carrier. Excel / CSV export. **★ Save list**. |
+| **Find New Carriers** | Search new authorities by age (e.g. 0–2 days, this week, months, years) or exact dates. Filters (pick several at once): state, fleet size, truck type, likely trailer, call status; plus contact (phone / email / not emailed yet), US only, authority age, and "Keep carriers with missing truck details" (on by default). Fewer than 50 matches shows one-click "Get more" buttons. Email any carrier from your Gmail, with up to 5 attached files (10 MB). Call status per carrier. Excel / CSV export. **★ Save list**. |
 | **My Lists** | Saved call lists (kept in that computer's browser). Progress bar, status chips, **Continue where I left off**, notes, last called, Excel export. |
 | **Look up a Carrier** | Search by DOT, MC, phone, email or company name. Profile card, fleet, insurance on file, BOC-3 agent, revocations, insurance history, authority history, SAFER link. |
 | **Fuel Prices** | EIA weekly on-highway diesel: U.S. average, each state (its region's average), colour map, region table, 12-week trend. Checked automatically; new prices appear every Monday. |
