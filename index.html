@@ -383,7 +383,13 @@ input.note{width:190px;padding:5px 7px;border:1px solid var(--line);border-radiu
 .att{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:5px 6px 5px 10px;font-size:12.5px;max-width:100%}
 .att b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:230px}.att small{color:var(--muted)}
 .att button{border:0;background:transparent;cursor:pointer;font-size:15px;line-height:1;padding:2px 5px;color:var(--muted);min-width:0;height:auto}.att button:hover{color:#b91c1c}
-.attkeep{display:flex!important;flex-direction:row!important;align-items:center;gap:7px;font-size:12.5px;margin-top:8px;color:var(--ink);text-transform:none;letter-spacing:0;font-weight:400}.attkeep input{width:auto;margin:0}
+.atth{font-size:13px}.matt2{margin-top:8px}.matt2 a{font-size:12.5px;color:var(--accent-d);cursor:pointer}
+.att.tpl{background:#f0fdf4;border-color:#bbf7d0}.att i{font-style:normal;font-size:10.5px;color:#166534;background:#dcfce7;border-radius:8px;padding:1px 6px}
+.att.off{opacity:.55;background:#f8fafc;border-style:dashed}.att.off b{text-decoration:line-through}
+.att .undo{font-size:12px;color:var(--accent-d);font-weight:600}
+.attnote{font-size:12px;margin:8px 0 0}.attnote:empty{display:none}
+.tfiles{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0 0 12px;background:#f8fafc}.lfh{font-size:12.5px;font-weight:600;margin-bottom:6px}
+.attempty{font-size:12.5px;color:var(--muted)}
 .mailact{flex-wrap:wrap;gap:8px}.mailact button{padding:8px 14px!important;font-size:13.5px!important;height:auto!important;border-radius:9px}
 @media(max-width:760px){tr.lrow .c-ph .mailbtn{margin:6px 0 0;padding:6px 12px;font-size:13px}.mailact button{flex:1 1 45%}}
 .tplcard{margin-top:14px}.tplcard textarea{display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:13.5px;resize:vertical}
@@ -523,10 +529,11 @@ input.note{width:190px;padding:5px 7px;border:1px solid var(--line);border-radiu
   <label class="lf">Subject<input id="mSub" maxlength="250"></label>
   <label class="lf">Message<textarea id="mBody" rows="10" maxlength="20000"></textarea></label>
   <div class="matt" id="mAtt">
-    <div class="mattTop"><button type="button" class="ghost sm" id="mAttBtn">📎 Attach files</button><span class="muted" id="mAttInfo">PDF, Word, Excel or pictures · up to 5 files, 10 MB in total</span></div>
-    <input type="file" id="mFile" multiple hidden accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.jpg,.jpeg,.png,.gif,.webp,.heic,.zip">
+    <div class="mattTop"><b class="atth">Attached files</b><span class="muted" id="mAttInfo"></span></div>
     <div class="attlist" id="mAttList"></div>
-    <label class="attkeep" id="mKeepRow" hidden><input type="checkbox" id="mKeep" checked> Keep these files attached for my next emails</label>
+    <div class="mattTop matt2"><button type="button" class="ghost sm" id="mAttBtn">📎 Add a file for this carrier</button><a id="mTplFiles">Change files in my template</a></div>
+    <input type="file" id="mFile" multiple hidden accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.jpg,.jpeg,.png,.gif,.webp,.heic,.zip">
+    <p class="muted attnote" id="mAttNote"></p>
   </div>
   <p class="muted msmall">Changes here are only for this email. To change it for every carrier, edit <a id="mReset">your email template</a> in My Account.</p>
   <p class="acmsg err" id="mErr"></p>
@@ -726,6 +733,14 @@ input.note{width:190px;padding:5px 7px;border:1px solid var(--line);border-radiu
     <p class="muted acsm">Write your email once. Every “✉ Email” you send to a carrier uses it, filled in with that carrier’s details. Saved to your account, so it works on any computer or phone.</p>
     <label class="lf">Subject<input id="tSub" maxlength="200"></label>
     <label class="lf">Message<textarea id="tBody" rows="11" maxlength="5000"></textarea></label>
+    <div class="tfiles" id="tFiles">
+      <div class="lfh">Files to attach <span class="muted">· sent with every email</span></div>
+      <div class="attlist" id="tFileList"></div>
+      <div class="mattTop matt2"><button type="button" class="ghost sm" id="tFileBtn">📎 Add file</button><span class="muted" id="tFileInfo"></span></div>
+      <input type="file" id="tFile" multiple hidden accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.jpg,.jpeg,.png,.gif,.webp,.heic,.zip">
+      <p class="muted acsm" style="margin:6px 0 0">For example your carrier packet, W-9 or company profile. Up to 5 files, 10 MB in total. Saved to your account straight away, so they work on any computer or phone. When you email a carrier you will see these files and can remove one or add another for that carrier only.</p>
+      <p class="acmsg" id="tFileMsg"></p>
+    </div>
     <div class="phs">Insert: <button type="button" data-ph="{company}">Company</button><button type="button" data-ph="{owner}">Owner first name</button><button type="button" data-ph="{mc}">MC</button><button type="button" data-ph="{dot}">DOT</button><button type="button" data-ph="{my_name}">My name</button><button type="button" data-ph="{my_email}">My email</button></div>
     <div class="cact" style="margin-top:12px"><button class="primary sm" id="tSave">Save template</button><button class="ghost sm" id="tPrev">Preview</button><button class="ghost sm" id="tReset">Reset to default</button></div>
     <p class="acmsg" id="tMsg"></p>
@@ -1375,7 +1390,7 @@ $('lkGo').onclick=lookup;
 getJSON(`${API}${CENSUS}.json?$select=count(*) as n`).then(r=>{const v=+r[0].n;if(v)$('recCount').textContent=(v/1e6).toFixed(1).replace(/\.0$/,'')+'M+'}).catch(()=>{}); $('lk').addEventListener('keydown',e=>{if(e.key==='Enter')lookup()});
 
 // ---- live update check (works when hosted on the web) ----
-const APP_VERSION='2026.12.11-1';
+const APP_VERSION='2026.12.11-2';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   xhrJSON('version.json?t='+Date.now(),10000).then(v=>{
@@ -1479,9 +1494,6 @@ Object.entries(VIEWS).forEach(([t,s])=>$(t).onclick=()=>showView(s));
 // ---- saved lists (IndexedDB, this browser) ----
 let LISTS=[], cur=null;
 const db=()=>new Promise((res,rej)=>{const r=indexedDB.open('leadsHunter',1);r.onupgradeneeded=()=>r.result.createObjectStore('lists',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
-// email attachments live in their own small database (so the lists database never needs an upgrade)
-let FDB=null;const fdb=()=>FDB||(FDB=new Promise((res,rej)=>{const r=indexedDB.open('leadsHunterMail',1);r.onupgradeneeded=()=>r.result.createObjectStore('mailfiles',{keyPath:'owner'});r.onsuccess=()=>res(r.result);r.onerror=()=>{FDB=null;rej(r.error)}}));
-const ftx=async(mode,fn)=>{const d=await fdb();return new Promise((res,rej)=>{const t=d.transaction('mailfiles',mode);const q=fn(t.objectStore('mailfiles'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})};
 const tx=async(mode,fn)=>{const d=await db();return new Promise((res,rej)=>{const t=d.transaction('lists',mode);const q=fn(t.objectStore('lists'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})};
 async function loadLists(){try{const all=await tx('readonly',s=>s.getAll());LISTS=(all||[]).filter(l=>l.owner===me.id).sort((a,b)=>b.created-a.created)}catch(e){LISTS=[]}
   LISTS.forEach(l=>{if(syncFromMemory(l))persist(l,true)});
@@ -1679,7 +1691,7 @@ function openMail(b){if(!me)return;const nm=(me.user_metadata&&me.user_metadata.
   const v={company:tcase(b.dataset.co)||'your company',owner:(tcase(b.dataset.ow).split(/\s+/)[0])||'there',mc:b.dataset.mc||('DOT '+b.dataset.dot),dot:b.dataset.dot,my_name:nm,my_email:me.email};
   MAILTO={to:b.dataset.to,v,btn:b};const t=getTpl();
   $('mTo').textContent=b.dataset.to;$('mSub').value=fill(t.sub,v);$('mBody').value=fill(t.body,v);$('mErr').textContent='';
-  $('mailModal').hidden=false;paintMailState();gStatus(true);if(!ATT.length)attLoad();else paintAtt();}
+  $('mailModal').hidden=false;attReset();paintMailState();gStatus(true);}
 document.addEventListener('click',e=>{const b=e.target.closest('.mailbtn');if(!b)return;e.preventDefault();e.stopPropagation();openMail(b)},true);
 // keep the user's edits as their template (names put back as placeholders)
 function saveTpl(){return;if(!MAILTO)return;const back=x=>{let o=x;Object.entries(MAILTO.v).forEach(([k,val])=>{if(val&&String(val).length>2)o=o.split(val).join('{'+k+'}')});return o};
@@ -1714,54 +1726,81 @@ function paintMailState(){const c=GST&&GST.connected;$('mConnect').hidden=!!c||(
   $('mInfo').innerHTML=GST&&GST.ready===false?'Email sending is being set up. Please check back soon.':c?`Sends from your Gmail. Replies come to your inbox. Sent today: <b>${GST.sentToday||0}</b> of ${GST.limit||200}.`:'Connect your Gmail below to send.';
   $('mSend').disabled=!c||(GST&&GST.ready===false);
   // file sending needs the updated server function; hide the box until it answers that it can
-  $('mAtt').hidden=!!(GST&&!GST.err&&!(GST.features||[]).includes('attach'));}
+  $('mAtt').hidden=!!(GST&&!GST.err&&!(GST.features||[]).includes('attach'));
+  $('tFiles').hidden=!!(GST&&!GST.err&&!(GST.features||[]).includes('tplfiles'));}
 $('mConnBtn').onclick=async()=>{$('mErr').textContent='';try{await connectGmail();paintMailState()}catch(e){$('mErr').textContent=e.message}};
 $('mSend').onclick=async()=>{const sub=$('mSub').value.trim(),body=$('mBody').value;if(!sub||!body.trim()){$('mErr').textContent='Please write a subject and a message.';return}
   $('mErr').textContent='';$('mSend').disabled=true;$('mSend').textContent='Sending…';
-  if(ATT.length&&!(GST&&(GST.features||[]).includes('attach'))){$('mErr').textContent='Sending files needs the latest server update. Remove the files to send without them, or ask your admin.';$('mSend').textContent='Send email';paintMailState();return}
-  try{const r=await gcall('send',{to:MAILTO.to,subject:sub,body,attachments:ATT.length?ATT.map(f=>({name:f.name,type:f.type,data:f.data})):undefined});
-    if(ATT.length&&r.attached!==ATT.length)throw new Error('The email was sent, but without the files (server is out of date). Please tell your admin.');
-    GST={...GST,sentToday:r.sentToday};sent();toast(`Email sent to ${esc(MAILTO.to)}${ATT.length?` with ${ATT.length} file${ATT.length>1?'s':''}`:''}`);
-    if(!$('mKeep').checked){ATT=[];paintAtt()}}
+  const on=ATT.filter(f=>!f.off),tp=on.filter(f=>f.path),own=on.filter(f=>!f.path);
+  if(on.length&&!(GST&&(GST.features||[]).includes(tp.length?'tplfiles':'attach'))){$('mErr').textContent='Sending files needs the latest server update. Remove the files to send without them, or ask your admin.';$('mSend').textContent='Send email';paintMailState();return}
+  try{const r=await gcall('send',{to:MAILTO.to,subject:sub,body,tplFiles:tp.length?tp.map(f=>({path:f.path,name:f.name,type:f.type})):undefined,attachments:own.length?own.map(f=>({name:f.name,type:f.type,data:f.data})):undefined});
+    if(on.length&&r.attached!==on.length)throw new Error('The email was sent, but without the files (server is out of date). Please tell your admin.');
+    GST={...GST,sentToday:r.sentToday};sent();toast(`Email sent to ${esc(MAILTO.to)}${on.length?` with ${on.length} file${on.length>1?'s':''}`:''}`)}
   catch(e){$('mErr').textContent=e.message;if(e.data&&e.data.needConnect){GST={...GST,connected:false};}if(e.data&&e.data.sentToday!=null)GST={...GST,sentToday:e.data.sentToday}}
   finally{$('mSend').textContent='Send email';paintMailState()}};
 $('mReset').onclick=()=>{$('mailModal').hidden=true;showView('accountView');setTimeout(()=>$('tSub').scrollIntoView({block:'center'}),50)};
-// ---- email attachments (kept in this browser so the same files go with every email) ----
+// ---- email attachments ----
+// Template files (My Account) are saved in storage and listed in the user's account; every email starts with them.
+// In the email box a template file can be left out for that carrier, and extra files added for that carrier only.
 let ATT=[];const ATT_MAX=5,ATT_BYTES=10*1024*1024;
 const kb=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
 const BAD_EXT=/\.(ade|adp|apk|appx|bat|cab|chm|cmd|com|cpl|dll|dmg|exe|hta|ins|isp|iso|jar|js|jse|lib|lnk|mde|msc|msi|msp|mst|nsh|pif|ps1|scr|sct|shb|sys|vb|vbe|vbs|vxd|wsc|wsf|wsh)$/i;
+const tplFiles=()=>(me&&me.user_metadata&&Array.isArray(me.user_metadata.mail_files))?me.user_metadata.mail_files:[];
+const fileIcon=n=>/\.pdf$/i.test(n)?'📕':/\.(xlsx?|csv)$/i.test(n)?'📗':/\.(docx?|txt)$/i.test(n)?'📘':/\.(jpe?g|png|gif|webp|heic)$/i.test(n)?'🖼️':'📄';
 function fileB64(f){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]||'');r.onerror=()=>rej(new Error('Could not read '+f.name));r.readAsDataURL(f)})}
-async function attSave(){if(!me)return;try{if($('mKeep').checked)await ftx('readwrite',s=>s.put({owner:me.id,files:ATT,keep:true}));else await ftx('readwrite',s=>s.delete(me.id))}catch(e){}}
-async function attLoad(){ATT=[];if(!me)return;try{const r=await ftx('readonly',s=>s.get(me.id));if(r&&r.files){ATT=r.files;$('mKeep').checked=r.keep!==false}}catch(e){}paintAtt()}
-function paintAtt(){const tot=ATT.reduce((a,f)=>a+f.size,0);
-  $('mAttList').innerHTML=ATT.map((f,i)=>`<span class="att" title="${esc(f.name)}">📄 <b>${esc(f.name)}</b><small>${kb(f.size)}</small><button type="button" data-rm="${i}" aria-label="Remove ${esc(f.name)}">×</button></span>`).join('');
-  $('mKeepRow').hidden=!ATT.length;
-  $('mAttInfo').textContent=ATT.length?`${ATT.length} file${ATT.length>1?'s':''} · ${kb(tot)} of 10 MB`:'PDF, Word, Excel or pictures · up to 5 files, 10 MB in total';
-  $('mAttBtn').textContent=ATT.length?'📎 Add more':'📎 Attach files';}
+function checkFile(f,list){const on=list.filter(x=>!x.off);
+  if(on.length>=ATT_MAX)return `You can attach up to ${ATT_MAX} files.`;
+  if(BAD_EXT.test(f.name))return `Gmail does not allow this type of file: ${f.name}`;
+  if(!f.size)return `${f.name} is empty.`;
+  if(on.reduce((a,x)=>a+x.size,0)+f.size>ATT_BYTES)return `${f.name} is too big. All files together must be under 10 MB.`;
+  return '';}
+function attReset(){ATT=tplFiles().map(f=>({...f}));$('mErr').textContent='';paintAtt()}
+function paintAtt(){const on=ATT.filter(f=>!f.off),tot=on.reduce((a,f)=>a+f.size,0);
+  $('mAttList').innerHTML=ATT.length?ATT.map((f,i)=>`<span class="att${f.path?' tpl':''}${f.off?' off':''}" title="${esc(f.name)}">${fileIcon(f.name)} <b>${esc(f.name)}</b><small>${kb(f.size)}</small>${f.path?'<i>template</i>':''}${f.off?`<button type="button" class="undo" data-undo="${i}">Add back</button>`:`<button type="button" data-rm="${i}" aria-label="Remove ${esc(f.name)}" title="${f.path?'Do not send to this carrier':'Remove'}">×</button>`}</span>`).join(''):'<span class="attempty">No files attached.</span>';
+  $('mAttInfo').textContent=on.length?`${on.length} file${on.length>1?'s':''} · ${kb(tot)}`:'';
+  const off=ATT.filter(f=>f.off).length;
+  $('mAttNote').textContent=off?`${off} template file${off>1?'s':''} left out for this carrier only. Your template is not changed.`:(!tplFiles().length?'Tip: add your carrier packet in My Account → Email template once, and it will be attached to every email.':'');}
 async function addFiles(list){$('mErr').textContent='';
-  for(const f of [...list]){
-    if(ATT.length>=ATT_MAX){$('mErr').textContent=`You can attach up to ${ATT_MAX} files.`;break}
-    if(BAD_EXT.test(f.name)){$('mErr').textContent=`Gmail does not allow this type of file: ${f.name}`;continue}
-    if(!f.size){$('mErr').textContent=`${f.name} is empty.`;continue}
-    if(ATT.reduce((a,x)=>a+x.size,0)+f.size>ATT_BYTES){$('mErr').textContent=`${f.name} is too big. All files together must be under 10 MB.`;continue}
-    if(ATT.some(x=>x.name===f.name&&x.size===f.size))continue;
+  for(const f of [...list]){const bad=checkFile(f,ATT);if(bad){$('mErr').textContent=bad;if(/up to/.test(bad))break;continue}
+    if(ATT.some(x=>!x.off&&x.name===f.name&&x.size===f.size))continue;
     try{ATT.push({name:f.name,type:f.type||'application/octet-stream',size:f.size,data:await fileB64(f)})}catch(e){$('mErr').textContent=e.message}}
-  paintAtt();attSave();}
+  paintAtt();}
 $('mAttBtn').onclick=()=>$('mFile').click();
 $('mFile').onchange=e=>{addFiles(e.target.files);e.target.value=''};
-$('mAttList').onclick=e=>{const b=e.target.closest('[data-rm]');if(!b)return;ATT.splice(+b.dataset.rm,1);paintAtt();attSave()};
-$('mKeep').onchange=attSave;
+$('mAttList').onclick=e=>{const u=e.target.closest('[data-undo]');if(u){const f=ATT[+u.dataset.undo];const bad=checkFile(f,ATT);if(bad){$('mErr').textContent=bad;return}f.off=false;paintAtt();return}
+  const b=e.target.closest('[data-rm]');if(!b)return;const f=ATT[+b.dataset.rm];if(f.path)f.off=true;else ATT.splice(+b.dataset.rm,1);paintAtt()};
 ['dragenter','dragover'].forEach(t=>$('mAtt').addEventListener(t,e=>{e.preventDefault();$('mAtt').classList.add('drag')}));
 ['dragleave','drop'].forEach(t=>$('mAtt').addEventListener(t,e=>{e.preventDefault();$('mAtt').classList.remove('drag')}));
 $('mAtt').addEventListener('drop',e=>{if(e.dataTransfer&&e.dataTransfer.files.length)addFiles(e.dataTransfer.files)});
+$('mTplFiles').onclick=()=>{$('mailModal').hidden=true;showView('accountView');setTimeout(()=>$('tFiles').scrollIntoView({block:'center'}),50)};
+// ---- template files (My Account): stored in the private "mailfiles" bucket, folder = user id ----
+function paintTplFiles(){const L=tplFiles(),tot=L.reduce((a,f)=>a+f.size,0);
+  $('tFileList').innerHTML=L.length?L.map((f,i)=>`<span class="att tpl" title="${esc(f.name)}">${fileIcon(f.name)} <b>${esc(f.name)}</b><small>${kb(f.size)}</small><button type="button" data-trm="${i}" aria-label="Remove ${esc(f.name)}">×</button></span>`).join(''):'<span class="attempty">No files yet.</span>';
+  $('tFileInfo').textContent=L.length?`${L.length} of ${ATT_MAX} files · ${kb(tot)} of 10 MB`:'';}
+async function saveTplFiles(list){const {data,error}=await sb.auth.updateUser({data:{mail_files:list}});if(error)throw error;me=data.user;paintTplFiles()}
+$('tFileBtn').onclick=()=>$('tFile').click();
+$('tFile').onchange=async e=>{const files=[...e.target.files];e.target.value='';if(!files.length)return;
+  if(!await ensureSession())return;let L=tplFiles().slice(),added=0;
+  for(const f of files){const bad=checkFile(f,L);if(bad){amsg('tFileMsg',bad);if(/up to/.test(bad))break;continue}
+    amsg('tFileMsg',`Uploading ${f.name}…`,true);
+    const safe=f.name.replace(/[^A-Za-z0-9._-]+/g,'_').slice(-80)||'file';const path=`${me.id}/${Date.now()}_${Math.random().toString(36).slice(2,7)}_${safe}`;
+    const up=await sb.storage.from('mailfiles').upload(path,f,{contentType:f.type||'application/octet-stream',upsert:false});
+    if(up.error){amsg('tFileMsg',`Could not upload ${f.name}: ${up.error.message}`);continue}
+    L.push({path,name:f.name,type:f.type||'application/octet-stream',size:f.size});added++;}
+  if(!added)return;
+  try{await saveTplFiles(L);amsg('tFileMsg',`${added} file${added>1?'s':''} saved. ${added>1?'They':'It'} will be attached to every email.`,true)}catch(err){amsg('tFileMsg',friendly(err))}};
+$('tFileList').onclick=async e=>{const b=e.target.closest('[data-trm]');if(!b)return;const L=tplFiles().slice(),f=L[+b.dataset.trm];if(!f)return;
+  if(!confirm(`Remove “${f.name}” from your template? It will no longer be attached to new emails.`))return;
+  if(!await ensureSession())return;L.splice(+b.dataset.trm,1);
+  try{await saveTplFiles(L);sb.storage.from('mailfiles').remove([f.path]).catch(()=>{});amsg('tFileMsg',`${f.name} removed.`,true)}catch(err){amsg('tFileMsg',friendly(err))}};
 // ---- email template editor (My Account) ----
-function paintTpl(){const t=getTpl();$('tSub').value=t.sub;$('tBody').value=t.body;$('tPreview').hidden=true;$('tMsg').textContent=''}
+function paintTpl(){const t=getTpl();$('tSub').value=t.sub;$('tBody').value=t.body;$('tPreview').hidden=true;$('tMsg').textContent='';paintTplFiles();$('tFileMsg').textContent=''}
 let lastField='tBody';['tSub','tBody'].forEach(id=>$(id).addEventListener('focus',()=>lastField=id));
 document.querySelectorAll('[data-ph]').forEach(b=>b.onclick=()=>{const el=$(lastField);const a=el.selectionStart??el.value.length,z=el.selectionEnd??a;
   el.value=el.value.slice(0,a)+b.dataset.ph+el.value.slice(z);el.focus();el.selectionStart=el.selectionEnd=a+b.dataset.ph.length});
 $('tPrev').onclick=()=>{const nm=(me.user_metadata&&me.user_metadata.full_name)||me.email.split('@')[0];
   const v={company:'Summit Road Transport LLC',owner:'James',mc:'MC1234567',dot:'4567890',my_name:nm,my_email:me.email};
-  $('tPreview').innerHTML=`<b>${esc(fill($('tSub').value,v))}</b>${esc(fill($('tBody').value,v))}`;$('tPreview').hidden=false};
+  const F=tplFiles();$('tPreview').innerHTML=`<b>${esc(fill($('tSub').value,v))}</b>${esc(fill($('tBody').value,v))}`+(F.length?`\n\n📎 ${F.map(f=>esc(f.name)).join(', ')}`:'');$('tPreview').hidden=false};
 $('tSave').onclick=async()=>{const sub=$('tSub').value.trim(),body=$('tBody').value.trim();if(!sub||!body)return amsg('tMsg','Write a subject and a message first.');
   amsg('tMsg','Saving…',true);if(!await ensureSession())return;const {data,error}=await sb.auth.updateUser({data:{mail_tpl:{sub,body}}});
   if(error)return amsg('tMsg',friendly(error));me=data.user;amsg('tMsg','Template saved. Every email to a carrier will use it.',true)};

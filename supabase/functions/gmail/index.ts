@@ -3,14 +3,16 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 
 // Send email to carriers from the signed-in user's own Gmail.
 // Actions (POST JSON): status | connect {code} | send {to, subject, body, attachments?} | disconnect
-// attachments: [{name, type, data (base64)}], up to MAX_FILES files and MAX_BYTES in total
+// attachments: [{name, type, data (base64)}] files added for this email only
+// tplFiles: [{path, name, type}] files saved with the user's email template (storage bucket "mailfiles", folder = user id)
+// together up to MAX_FILES files and MAX_BYTES in total
 // Needs Edge Function secret GOOGLE_CLIENT_SECRET. Only scope used: gmail.send (+ openid email to know the address).
 const CLIENT_ID = "928316853435-t96rv9e404dfc1kdr5a15ppknjs45mhs.apps.googleusercontent.com";
 const DAILY_LIMIT = 200;
 const MAX_FILES = 5, MAX_BYTES = 10 * 1024 * 1024; // Gmail allows 25 MB per email; 10 MB keeps uploads quick
 // Gmail refuses these file types, so stop them early with a clear message
 const BLOCKED = /\.(ade|adp|apk|appx|bat|cab|chm|cmd|com|cpl|dll|dmg|exe|hta|ins|isp|iso|jar|js|jse|lib|lnk|mde|msc|msi|msp|mst|nsh|pif|ps1|scr|sct|shb|sys|vb|vbe|vbs|vxd|wsc|wsf|wsh)$/i;
-const FEATURES = ["attach"];
+const FEATURES = ["attach", "tplfiles"];
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -62,16 +64,19 @@ const b64url = (mime: string) => {
   let s = ""; for (let i = 0; i < raw.length; i += 0x8000) s += String.fromCharCode(...raw.subarray(i, i + 0x8000));
   return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 };
+const cleanName = (n: unknown) => String(n || "").replace(/[\r\n"\\/]/g, "_").replace(/^\.+/, "").trim().slice(0, 120) || "file";
+const cleanType = (t: unknown) => /^[\w.+-]+\/[\w.+-]+$/.test(String(t || "")) ? String(t) : "application/octet-stream";
+function bytesB64(b: Uint8Array) { let s = ""; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(s); }
 // check the files the browser sent; returns an error text or the clean list
-function readAttachments(list: unknown): string | Att[] {
+function readAttachments(list: unknown, already = 0, alreadyBytes = 0): string | Att[] {
   if (list == null) return [];
   if (!Array.isArray(list)) return "Attachments were not sent correctly.";
-  if (list.length > MAX_FILES) return `You can attach up to ${MAX_FILES} files.`;
-  const out: Att[] = []; let total = 0;
+  if (list.length + already > MAX_FILES) return `You can attach up to ${MAX_FILES} files.`;
+  const out: Att[] = []; let total = alreadyBytes;
   for (const f of list as any[]) {
-    const name = String(f?.name || "").replace(/[\r\n"\\/]/g, "_").replace(/^\.+/, "").trim().slice(0, 120) || "file";
+    const name = cleanName(f?.name);
     if (BLOCKED.test(name)) return `Gmail does not allow this type of file: ${name}`;
-    const type = /^[\w.+-]+\/[\w.+-]+$/.test(String(f?.type || "")) ? String(f.type) : "application/octet-stream";
+    const type = cleanType(f?.type);
     const data = String(f?.data || "").replace(/\s+/g, "");
     if (!data || !/^[A-Za-z0-9+/]+={0,2}$/.test(data) || data.length % 4) return `The file ${name} could not be read. Please attach it again.`;
     const size = data.length / 4 * 3 - (data.endsWith("==") ? 2 : data.endsWith("=") ? 1 : 0);
@@ -148,8 +153,25 @@ Deno.serve(async (req) => {
     if (!EMAIL_RE.test(to)) return json({ error: "The carrier email address does not look right." }, 400);
     if (!subject || subject.length > 250) return json({ error: "Please write a subject (up to 250 characters)." }, 400);
     if (!text.trim() || text.length > 20000) return json({ error: "Please write a message (up to 20,000 characters)." }, 400);
-    const atts = readAttachments(body.attachments);
-    if (typeof atts === "string") return json({ error: atts }, 400);
+    // template files: only from this user's own folder, fetched straight from storage
+    const tpl: Att[] = []; let tplBytes = 0;
+    const tlist = Array.isArray(body.tplFiles) ? body.tplFiles : [];
+    if (tlist.length > MAX_FILES) return json({ error: `You can attach up to ${MAX_FILES} files.` }, 400);
+    for (const f of tlist) {
+      const path = String(f?.path || "");
+      if (!path.startsWith(`${user.id}/`) || path.includes("..")) return json({ error: "One of the template files is not yours." }, 400);
+      const name = cleanName(f?.name);
+      if (BLOCKED.test(name)) return json({ error: `Gmail does not allow this type of file: ${name}` }, 400);
+      const dl = await db.storage.from("mailfiles").download(path);
+      if (dl.error || !dl.data) return json({ error: `The template file ${name} could not be found. Open My Account → Email template and add it again.` }, 400);
+      const bytes = new Uint8Array(await dl.data.arrayBuffer());
+      tplBytes += bytes.length;
+      if (tplBytes > MAX_BYTES) return json({ error: `Attachments are too big. The total must be under ${MAX_BYTES / 1048576} MB.` }, 400);
+      tpl.push({ name, type: cleanType(f?.type || dl.data.type), data: bytesB64(bytes), size: bytes.length });
+    }
+    const extra = readAttachments(body.attachments, tpl.length, tplBytes);
+    if (typeof extra === "string") return json({ error: extra }, 400);
+    const atts = [...tpl, ...extra];
     const g = await row(); if (!g) return json({ error: "Connect your Gmail first (My Account → Gmail).", needConnect: true }, 400);
     const n = await sentToday(); if (n >= DAILY_LIMIT) return json({ error: `You have sent ${DAILY_LIMIT} emails today, the daily limit. You can send more tomorrow.`, sentToday: n, limit: DAILY_LIMIT }, 429);
     const t = await googleToken({ client_id: CLIENT_ID, client_secret: secret, refresh_token: g.refresh_token, grant_type: "refresh_token" });

@@ -128,3 +128,17 @@ grant select, insert, update, delete on public.lh_gmail, public.lh_email_log, pu
 grant usage, select on all sequences in schema public to service_role;
 alter default privileges in schema public grant select, insert, update, delete on tables to service_role;
 alter default privileges in schema public grant usage, select on sequences to service_role;
+
+-- 2026-12-11  mailfiles bucket (files saved with the email template, private, each user only their own folder) --
+insert into storage.buckets (id, name, public, file_size_limit)
+values ('mailfiles','mailfiles', false, 10485760)
+on conflict (id) do nothing;
+create policy "lh mailfiles insert own" on storage.objects for insert to authenticated
+  with check (bucket_id='mailfiles' and (storage.foldername(name))[1] = (select auth.uid())::text);
+create policy "lh mailfiles update own" on storage.objects for update to authenticated
+  using (bucket_id='mailfiles' and (storage.foldername(name))[1] = (select auth.uid())::text)
+  with check (bucket_id='mailfiles' and (storage.foldername(name))[1] = (select auth.uid())::text);
+create policy "lh mailfiles delete own" on storage.objects for delete to authenticated
+  using (bucket_id='mailfiles' and (storage.foldername(name))[1] = (select auth.uid())::text);
+create policy "lh mailfiles read own" on storage.objects for select to authenticated
+  using (bucket_id='mailfiles' and (storage.foldername(name))[1] = (select auth.uid())::text);
