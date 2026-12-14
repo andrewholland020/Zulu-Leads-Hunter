@@ -1,6 +1,6 @@
 # Zulu Logistics Leads Hunter: Handbook
 
-Last updated: Dec 11, 2026 · Live version `2026.12.11-3`
+Last updated: Dec 14, 2026 · Live version `2026.12.14-1`
 
 ## 1. What it is
 

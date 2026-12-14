@@ -873,6 +873,19 @@ async function getJSON(url,timeoutMs=30000,tries=4){
 const CKEY='lhCensus1', today0=new Date().toISOString().slice(0,10);
 let CC={}; try{const o=JSON.parse(localStorage.getItem(CKEY)||'{}'); if(o.d===today0) CC=o.r||{};}catch(e){}
 let ccDirty=false; const ccSave=()=>{if(!ccDirty)return; ccDirty=false; try{localStorage.setItem(CKEY,JSON.stringify({d:today0,r:CC}))}catch(e){CC={};try{localStorage.removeItem(CKEY)}catch(_){}}};
+// Owner names (FMCSA company officer) remembered on this computer, so the owner shows under the company right away,
+// even when FMCSA's main company file is slow or busy. Filled from every company-file answer, Look up and saved lists.
+const OKEY='lhOwner1', OWN_MAX=60000; let OWN={}; try{OWN=JSON.parse(localStorage.getItem(OKEY)||'{}')||{}}catch(e){OWN={}}
+let ownDirty=false, ownT=0;
+const ownName=r=>String((r&&r.company_officer_1)||'').trim();
+const ownerOf=d=>(d&&(d.officer||OWN[d.dot]))||'';
+function ownSave(){if(!ownDirty)return;ownDirty=false;let k=Object.keys(OWN);
+  if(k.length>OWN_MAX)k.slice(0,k.length-OWN_MAX).forEach(x=>delete OWN[x]); // oldest (lowest) DOT numbers go first
+  for(let t=0;t<4;t++){try{localStorage.setItem(OKEY,JSON.stringify(OWN));return}catch(e){k=Object.keys(OWN);k.slice(0,Math.ceil(k.length/2)).forEach(x=>delete OWN[x])}}}
+function ownAdd(rows){(rows||[]).forEach(r=>{const d=r&&r.dot_number,o=ownName(r);if(d&&o&&OWN[d]!==o){OWN[d]=o;ownDirty=true}});
+  if(ownDirty){clearTimeout(ownT);ownT=setTimeout(ownSave,1500)}}
+ownAdd(Object.values(CC));
+window.addEventListener('pagehide',ownSave);
 // Backup #1: FMCSA SMS census (monthly) has trucks, drivers and email, and answers fast when the main file is busy
 const SMS='kjg3-diqy', SMS_FIELDS='dot_number,legal_name,dba_name,telephone,email_address,phy_street,phy_city,phy_state,phy_zip,nbr_power_unit,driver_total';
 const fromSMS=r=>({dot_number:r.dot_number,legal_name:r.legal_name,dba_name:r.dba_name,phone:(r.telephone||'').replace(/\D/g,'').replace(/^1(?=\d{10}$)/,''),
@@ -950,7 +963,7 @@ async function run(){
         let rows;
         try{ rows=await getJSON(`${API}${CENSUS}.json?$select=${CENSUS_FIELDS}&$limit=2000&$where=${encodeURIComponent(`dot_number in(${list})`)}`,10000,1); }
         catch(e){ censusBlocked=2; tasks.push({k:'b',ids:tk.ids}); tk.ids=[]; return; }
-        rows.forEach(r=>{census[r.dot_number]=r;CC[r.dot_number]=r;ccDirty=true});
+        rows.forEach(r=>{census[r.dot_number]=r;CC[r.dot_number]=r;ccDirty=true}); ownAdd(rows);
       }else if(tk.k==='b'){
         await fillBackup(tk.ids);
       }else if(tk.k==='all'){
@@ -985,7 +998,7 @@ async function run(){
       const size=veh.pu===1?'1 truck':veh.pu>=2&&veh.pu<=5?'2-5 trucks':veh.pu>=6?'6+ trucks':'0 / not listed';
       const cell=c.cell_phone&&c.cell_phone!==c.phone?phone(c.cell_phone):'';
       return {mc:a.docket_number,dot:a.usdot_number,reason:a.reason,authType:a.op_auth_type.startsWith('Broker')?'Broker':'Carrier',date:a.status_change_date,
-        name:c.legal_name||'',dba:c.dba_name||'',officer:c.company_officer_1||'',phone:phone(c.phone),cell,email:(c.email_address||'').toLowerCase(),
+        name:c.legal_name||'',dba:c.dba_name||'',officer:ownName(c)||OWN[a.usdot_number]||'',phone:phone(c.phone),cell,email:(c.email_address||'').toLowerCase(),
         city:c.phy_city||'',state:c.phy_state||'',pu:veh.pu,tract:veh.tract,trucks:veh.trucks,trail:veh.trail,drivers:n(c.total_drivers),
         vtype:veh.v,equip:lk.equip,cargo:lk.cargo,size,found:!!c.dot_number,full:!!c.dot_number&&!c._sms&&!c._backup,age:ageOf(a.status_change_date),
         now:(L=>L?L.op_auth_status:'Unknown')(latest[a.docket_number]),
@@ -1003,19 +1016,25 @@ async function run(){
     // Background: add truck type, cargo, owner, cell phone and email from FMCSA's main company file.
     const enrich=dots.filter(d=>!census[d]||census[d]._sms||census[d]._backup);
     if(enrich.length){
-      const ch=[];for(let i=0;i<enrich.length;i+=150)ch.push(enrich.slice(i,i+150));
-      const tot=ch.length;let ok=0,fails=0,stop=false,lastPaint=0,dirty=false;
+      // Leads shown on screen (current filters and sort) are filled first, so owners appear where the person is looking.
+      const pend=new Set(enrich), tot=Math.max(1,Math.ceil(enrich.length/150));
+      let ok=0,fails=0,stop=false,lastPaint=0,dirty=false;
+      const nextIds=()=>{const ids=[],got=new Set();
+        try{for(const d of filtered()){if(ids.length>=150)break;if(pend.has(d.dot)&&!got.has(d.dot)){ids.push(d.dot);got.add(d.dot)}}}catch(e){}
+        for(const d of pend){if(ids.length>=150)break;if(!got.has(d)){ids.push(d);got.add(d)}}
+        ids.forEach(d=>pend.delete(d));return ids};
       const paint=(force)=>{if(myRun!==RUN_ID||!dirty)return;const now=Date.now();
         const busy=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#tbl');
         if(!force&&(now-lastPaint<2500||busy))return;lastPaint=now;dirty=false;
         all=auth.map(mkRow);DATA=$('activeOnly').checked?all.filter(d=>d.now==='Active'||d.now==='Unknown'):all;
         const y=$('tw').scrollTop;render();$('tw').scrollTop=y;};
-      const note=()=>{if(myRun!==RUN_ID)return;status(doneMsg+(stop?bk+' Search again later to add truck type and cargo.':` Adding truck type and cargo from FMCSA's main company file… ${Math.round(ok/tot*100)}% (you can start calling now)`))};
+      const note=()=>{if(myRun!==RUN_ID)return;status(doneMsg+(stop?bk+" FMCSA's main company file is busy, so owner names, truck type and cargo are paused. Trying again every minute (keep this page open).":` Adding owner names, truck type and cargo from FMCSA's main company file… ${Math.min(100,Math.round(ok/tot*100))}% (you can start calling now)`))};
       note();
-      const bg=async()=>{while(ch.length&&!stop&&myRun===RUN_ID){const ids=ch.shift();
+      const bg=async()=>{while(pend.size&&myRun===RUN_ID){const ids=nextIds(); if(!ids.length)break;
         try{const rows=await getJSON(`${API}${CENSUS}.json?$select=${CENSUS_FIELDS}&$limit=2000&$where=${encodeURIComponent(`dot_number in(${ids.map(d=>`'${d}'`).join(',')})`)}`,25000,1);
-          if(myRun!==RUN_ID)return; rows.forEach(r=>{census[r.dot_number]=r;CC[r.dot_number]=r;ccDirty=true});ok++;fails=0;dirty=true;paint(false);}
-        catch(e){fails++;if(fails>=5)stop=true;else{ch.push(ids);await new Promise(r=>setTimeout(r,Math.min(30000,2500*2**fails)))}}
+          if(myRun!==RUN_ID)return; rows.forEach(r=>{census[r.dot_number]=r;CC[r.dot_number]=r;ccDirty=true}); ownAdd(rows);ok++;fails=0;stop=false;dirty=true;paint(false);}
+        catch(e){ids.forEach(d=>pend.add(d));fails++;if(fails>=5)stop=true;
+          await new Promise(r=>setTimeout(r,stop?60000:Math.min(30000,2500*2**fails)))}
         note();}};
       Promise.all([bg(),bg()]).then(()=>{if(myRun!==RUN_ID)return;ccSave();paint(true);
         if(!stop){const sm2=dots.filter(d=>census[d]&&census[d]._sms).length,bk2=dots.filter(d=>census[d]&&census[d]._backup).length;
@@ -1309,6 +1328,7 @@ async function showCarrier(dot,note='',pre=null){
       if(!cs) cs=[];
     }
     const c=cs[0]||{}; const veh=vehicle(c), lk=likely(c);
+    ownAdd([c]); const ow=ownName(c)||OWN[dot]||'';
     const mcs=[...new Set([...auth.map(a=>a.docket_number),...[[c.docket1prefix,c.docket1],[c.docket2prefix,c.docket2]].filter(x=>x[0]&&x[1]).map(x=>x[0]+x[1])])];
     const cur=auth[0]; const granted=auth.find(a=>/^granted$/i.test(a.reason));
     const nowNoon=new Date();nowNoon.setHours(12,0,0,0);
@@ -1319,7 +1339,7 @@ async function showCarrier(dot,note='',pre=null){
     const dash='<span class="muted">—</span>';
     const row=(icon,label,val)=>`<div class="crow"><span class="cic">${ico(icon)}</span><div><div class="clbl">${label}</div><div class="cval">${val||dash}</div></div></div>`;
     const tile=(v,l)=>`<div class="tile"><b>${v}</b><span>${l}</span></div>`;
-    const summary=[c.legal_name,c.dba_name?'DBA '+c.dba_name:'',`DOT ${dot}`,mcs.length?'MC: '+mcs.join(', '):'',c.company_officer_1?'Owner: '+c.company_officer_1:'',ph?'Phone: '+ph:'',cell?'Cell: '+cell:'',c.email_address?'Email: '+c.email_address:'',addr?'Address: '+addr:'',`Trucks: ${veh.pu} (Semi ${veh.tract}, Box ${veh.trucks}, Trailers ${veh.trail})`,`Truck type: ${veh.v}`,`Likely trailer: ${lk.equip}`].filter(Boolean).join('\n');
+    const summary=[c.legal_name,c.dba_name?'DBA '+c.dba_name:'',`DOT ${dot}`,mcs.length?'MC: '+mcs.join(', '):'',ow?'Owner: '+ow:'',ph?'Phone: '+ph:'',cell?'Cell: '+cell:'',c.email_address?'Email: '+c.email_address:'',addr?'Address: '+addr:'',`Trucks: ${veh.pu} (Semi ${veh.tract}, Box ${veh.trucks}, Trailers ${veh.trail})`,`Truck type: ${veh.v}`,`Likely trailer: ${lk.equip}`].filter(Boolean).join('\n');
     const mkSummary=()=>summary+(nowIns.length?'\n'+nowIns.map(r=>`Insurance: ${insKind(r)} - ${r.insurance_company_name||''} - Policy ${r.policy_no||''} - ${money(r.max_cov_amount)} (eff. ${fd(r.effective_date)})`).join('\n'):'\nInsurance: none on file')+(bocA?`\nBOC-3: ${bocA.co_name}`:'');
     const today=ymd(localISO(new Date()));
     const insKind=r=>{const f=(r.ins_form_code||'').toUpperCase(),t=r.ins_type_code;
@@ -1362,9 +1382,9 @@ async function showCarrier(dot,note='',pre=null){
       </div>
       <div class="prof-grid">
         <section class="box"><h4>${ico('user',15)} Contact</h4>
-          ${row('user','Owner / Officer',c.company_officer_1?cp(c.company_officer_1):'')}
+          ${row('user','Owner / Officer',ow?cp(ow):'')}
           ${row('phone','Phone',ph?`<b>${cp(ph)}</b>${cell?`<div class="sub" style="margin-top:4px">Cell ${cp(cell)}</div>`:''}`:'')}
-          ${row('mail','Email',c.email_address?cp(c.email_address.toLowerCase())+mailBtn(c.email_address.toLowerCase(),c.legal_name,c.company_officer_1,mcs[0]||'',dot):'')}
+          ${row('mail','Email',c.email_address?cp(c.email_address.toLowerCase())+mailBtn(c.email_address.toLowerCase(),c.legal_name,ow,mcs[0]||'',dot):'')}
           ${row('pin','Address',addr?cp(addr):'')}
         </section>
         <section class="box"><h4>${ico('truck',15)} Fleet</h4>
@@ -1392,7 +1412,7 @@ $('lkGo').onclick=lookup;
 getJSON(`${API}${CENSUS}.json?$select=count(*) as n`).then(r=>{const v=+r[0].n;if(v)$('recCount').textContent=(v/1e6).toFixed(1).replace(/\.0$/,'')+'M+'}).catch(()=>{}); $('lk').addEventListener('keydown',e=>{if(e.key==='Enter')lookup()});
 
 // ---- live update check (works when hosted on the web) ----
-const APP_VERSION='2026.12.11-4';
+const APP_VERSION='2026.12.14-1';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   xhrJSON('version.json?t='+Date.now(),10000).then(v=>{
@@ -1499,6 +1519,8 @@ const db=()=>new Promise((res,rej)=>{const r=indexedDB.open('leadsHunter',1);r.o
 const tx=async(mode,fn)=>{const d=await db();return new Promise((res,rej)=>{const t=d.transaction('lists',mode);const q=fn(t.objectStore('lists'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})};
 async function loadLists(){try{const all=await tx('readonly',s=>s.getAll());LISTS=(all||[]).filter(l=>l.owner===me.id).sort((a,b)=>b.created-a.created)}catch(e){LISTS=[]}
   LISTS.forEach(l=>{if(syncFromMemory(l))persist(l,true)});
+  // saved lists are existing records: learn owners from them, and fill owners they were saved without
+  LISTS.forEach(l=>{let ch=false;(l.leads||[]).forEach(d=>{if(!d||!d.dot)return;if(d.officer){if(!OWN[d.dot]){OWN[d.dot]=d.officer;ownDirty=true}}else if(OWN[d.dot]){d.officer=OWN[d.dot];ch=true}});if(ch)persist(l,true)});ownSave();
   $('listCount').textContent=LISTS.length;$('listCount').hidden=!LISTS.length;}
 const saveTimers={};
 function persist(l,now){clearTimeout(saveTimers[l.id]);const go=()=>tx('readwrite',s=>s.put(l)).catch(()=>toast('Could not save on this computer (storage full?)'));if(now)return go();saveTimers[l.id]=setTimeout(go,400)}
@@ -1559,8 +1581,8 @@ function renderList(){renderStats();const F=$('lvFilter').value,q=$('lvQ').value
   const lc=cur.copied&&Number.isInteger(cur.copied.i)?cur.copied:null;
   $('lvBody').innerHTML=rows.slice(0,lvShown).map(({d,i})=>`<tr id="lv${i}" class="lrow ${d.status==='Not Called'?'':'done'}${lc&&lc.i===i?' lastcopy':''}"><td class="muted c-n">${i+1}</td>
    <td class="c-mc"><b>${cp(d.mc)}</b><div class="sub">${cp('DOT '+d.dot,d.dot)}</div></td>
-   <td class="c-co">${lc&&lc.i===i?`<span class="lctag">📋 Last copied · ${esc(when(lc.t))}</span>`:''}<div class="co">${d.name?cp(d.name):'<span class="muted">—</span>'}</div>${d.dba?`<div class="sub">DBA ${esc(d.dba)}</div>`:''}${d.officer?`<div class="sub">${esc(d.officer)}</div>`:''}</td>
-   <td class="c-ph">${telBtn(d.phone||d.cell)}${d.phone?cp(d.phone):''}${d.cell?`<div class="sub">Cell ${cp(d.cell)}</div>`:''}<div class="sub">${d.email?cp(d.email):''}${d.email?mailBtn(d.email,d.name,d.officer,d.mc,d.dot):''}</div></td>
+   <td class="c-co">${lc&&lc.i===i?`<span class="lctag">📋 Last copied · ${esc(when(lc.t))}</span>`:''}<div class="co">${d.name?cp(d.name):'<span class="muted">—</span>'}</div>${d.dba?`<div class="sub">DBA ${esc(d.dba)}</div>`:''}${ownerOf(d)?`<div class="sub">${esc(ownerOf(d))}</div>`:''}</td>
+   <td class="c-ph">${telBtn(d.phone||d.cell)}${d.phone?cp(d.phone):''}${d.cell?`<div class="sub">Cell ${cp(d.cell)}</div>`:''}<div class="sub">${d.email?cp(d.email):''}${d.email?mailBtn(d.email,d.name,ownerOf(d),d.mc,d.dot):''}</div></td>
    <td class="c-loc">${esc(d.city)}${d.state?', '+esc(d.state):''}</td><td class="num c-pu"><b>${d.pu??''}</b></td>
    <td class="c-call"><select data-i="${i}">${CALL.map(c=>`<option${c===d.status?' selected':''}>${c}</option>`).join('')}</select></td>
    <td class="c-note"><input class="note" data-n="${i}" value="${esc(d.note)}" placeholder="Add note…"></td><td class="muted c-last" style="white-space:nowrap">${esc(when(d.last))}</td></tr>`).join('');
@@ -1592,7 +1614,7 @@ $('contBtn').onclick=()=>{$('lvFilter').value='';$('lvQ').value='';const f=nextI
 $('backLists').onclick=()=>showView('listsView');
 $('lvExport').onclick=()=>exportList(cur);
 function exportList(l){if(!window.XLSX)return toast('Excel library did not load');
-  const ws=XLSX.utils.json_to_sheet(l.leads.map(d=>({'MC Number':d.mc,'DOT Number':d.dot,'Company Name':d.name,'DBA Name':d.dba,'Owner / Officer':d.officer,'Phone':d.phone,'Cell Phone':d.cell,'Email':d.email,
+  const ws=XLSX.utils.json_to_sheet(l.leads.map(d=>({'MC Number':d.mc,'DOT Number':d.dot,'Company Name':d.name,'DBA Name':d.dba,'Owner / Officer':ownerOf(d),'Phone':d.phone,'Cell Phone':d.cell,'Email':d.email,
     'City':d.city,'State':d.state,'Total Trucks':d.pu,'Fleet Size':d.size,'Truck Type':d.vtype,'Granted Date':fd(d.date),'Call Status':d.status,'Notes':d.note,'Last Called':d.last?new Date(d.last).toLocaleString():''})));
   ws['!cols']=[13,11,32,20,24,15,15,32,16,7,9,13,22,12,14,40,20].map(w=>({wch:w}));ws['!autofilter']={ref:ws['!ref']};
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'List');XLSX.writeFile(wb,'ZuluLogistics_'+l.name.replace(/[^\w-]+/g,'_').slice(0,60)+'.xlsx');track('export')}
