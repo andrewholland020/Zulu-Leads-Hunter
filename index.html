@@ -401,6 +401,7 @@ input.note{width:190px;padding:5px 7px;border:1px solid var(--line);border-radiu
 .gstat{font-size:14px;padding:10px 12px;border-radius:10px;background:#f8fafc;border:1px solid var(--line)}.gstat.ok{background:#f0fdf4;border-color:#bbf7d0;color:#166534}
 #mSend[disabled]{opacity:.6;cursor:wait}
 /* ---- fuel prices ---- */
+#fuelView>.fhead{display:none}
 .fhead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:6px 2px 14px;flex-wrap:wrap}.fhead h2{margin:0 0 3px;font-size:22px}.fhead p{margin:0;color:var(--muted);font-size:13.5px}
 .fweek{background:#fff;border:1px solid var(--line);border-radius:20px;padding:6px 12px;font-size:13px}
 .ftop{display:grid;grid-template-columns:1.2fr 1fr;gap:14px}.fgrid{display:grid;grid-template-columns:1.35fr 1fr;gap:14px;margin-top:14px}
@@ -491,13 +492,226 @@ input.note{width:190px;padding:5px 7px;border:1px solid var(--line);border-radiu
   .bcol.minor .bl{visibility:hidden}
   .bl{font-size:10px}
 }
+/* ===== 2026-12 redesign: header, dock, hero look up, guest counter, plans, fuel cards ===== */
+header.top{display:flex;align-items:center;gap:18px;padding:12px 28px;background:linear-gradient(90deg,#0b1b33,#10284a);border-bottom:1px solid rgba(255,255,255,.08);flex-wrap:nowrap;position:sticky;top:0;z-index:45}
+header.top .brand{align-self:center;gap:0;flex:none}
+header.top .brand img{width:52px;height:52px;border-radius:12px;box-shadow:none}
+header.top .vsep{width:1px;height:42px;background:rgba(255,255,255,.35);flex:none}
+header.top .htruck{color:#fff;flex:none;display:grid;place-items:center}
+.crumbs{min-width:0}.crumbs small{display:block;color:rgba(255,255,255,.7);font-size:12.5px;font-weight:500;white-space:nowrap}
+.crumbs b{display:block;color:#fff;font-size:21px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hright{margin-left:auto;display:flex;align-items:center;gap:12px;flex:none}
+.signin{display:inline-flex;align-items:center;gap:9px;height:44px;padding:0 18px 0 14px;border-radius:999px;border:2px solid var(--accent);background:rgba(255,255,255,.04);color:#fff;font-weight:600;font-size:14px;cursor:pointer}
+.signin:hover:not(:disabled){background:rgba(242,140,40,.14);border-color:var(--accent)}
+.signin .sic{width:26px;height:26px;border-radius:50%;background:#fff;color:#0b1b33;display:grid;place-items:center}
+.hbtn{position:relative;display:inline-flex;align-items:center;gap:7px;height:42px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.06);color:#fff;font-weight:600;font-size:13.5px;cursor:pointer}
+.hbtn:hover:not(:disabled){background:rgba(255,255,255,.14);border-color:#fff}
+.hbtn svg{color:var(--accent)}
+.rdot{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#e11d48;color:#fff;font-size:10.5px;font-weight:800;line-height:18px;text-align:center;box-shadow:0 0 0 2px #0b1b33;animation:rpulse 2s infinite}
+.who{position:relative}.who .rdot{top:-2px;right:-2px}
+@keyframes rpulse{0%,100%{box-shadow:0 0 0 2px #0b1b33,0 0 0 2px rgba(225,29,72,.6)}50%{box-shadow:0 0 0 2px #0b1b33,0 0 0 7px rgba(225,29,72,0)}}
+.wmenu{position:absolute;right:0;top:calc(100% + 10px);z-index:70;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 40px rgba(12,31,59,.22);min-width:250px;padding:8px;color:var(--ink)}
+.wmenu .wm-h{padding:10px 12px 12px;border-bottom:1px solid #f1f5f9;margin-bottom:6px}.wmenu .wm-h b{display:block;font-size:14.5px}.wmenu .wm-h small{color:var(--muted);font-size:12.5px;word-break:break-all}
+.wmenu button{display:flex;align-items:center;gap:10px;width:100%;background:transparent;border:0;color:var(--ink);font-weight:600;font-size:14px;padding:10px 12px;border-radius:9px;text-align:left}
+.wmenu button:hover:not(:disabled){background:#f4f6fa;color:var(--ink)}.wmenu button svg{color:var(--muted)}
+.wmenu .wm-warn{color:#be123c}.wmenu .wm-warn svg{color:#e11d48}
+/* bottom dock (all sizes, like the reference) */
+nav.dock{position:sticky;bottom:14px;z-index:44;display:flex;width:calc(100% - 48px);box-sizing:border-box;justify-content:space-around;align-items:stretch;gap:0;max-width:1240px;margin:18px auto 14px;background:#fff;border-radius:18px;box-shadow:0 10px 30px rgba(12,31,59,.12),0 1px 0 rgba(12,31,59,.04);padding:6px 10px}
+nav.dock button{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;height:64px;border:0;border-radius:12px;background:transparent;color:#0b1b33;font-weight:600;font-size:15px;padding:0 6px}
+nav.dock button+button::before{content:"";position:absolute;left:0;top:18px;bottom:18px;width:1px;background:#e5e9f0}
+nav.dock button:hover:not(:disabled){background:#f6f8fb;color:#0b1b33}
+nav.dock button svg{width:24px!important;height:24px!important;flex:none;color:#0b1b33}
+nav.dock button.on{color:var(--accent-d)}nav.dock button.on svg{color:var(--accent)}
+nav.dock button.on::after{content:"";position:absolute;bottom:2px;left:50%;transform:translateX(-50%);width:min(110px,70%);height:3px;border-radius:3px;background:var(--accent)}
+nav.dock .badge{position:absolute;top:6px;left:calc(50% + 8px);font-size:10px;min-width:16px;line-height:16px;padding:0 4px}
+main{padding-bottom:0}
+/* hero */
+.lkhero{position:relative;margin:-20px -24px 0;padding:46px 56px 120px;background:#0b1b33;overflow:hidden;color:#fff;min-height:360px}
+.lkhero .himg{position:absolute;right:0;top:0;bottom:0;width:62%;background:url(hero-truck.jpg) right center/cover no-repeat;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 30%);mask-image:linear-gradient(90deg,transparent 0,#000 30%)}
+.lkhero::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 10% 20%,#163563 0,rgba(11,27,51,0) 60%);pointer-events:none}
+.lkhero .htxt{position:relative;max-width:640px}
+.lkhero h2{margin:0;font-size:clamp(30px,4.2vw,58px);line-height:1.06;font-weight:800;letter-spacing:-.02em}
+.lkhero h2 em{font-style:normal;color:var(--accent);display:block}
+.lkhero .swoosh{display:block;width:min(400px,70%);height:10px;margin:10px 0 14px}
+.lkhero p{margin:0 0 20px;font-size:clamp(15px,1.5vw,20px);color:rgba(255,255,255,.88);max-width:420px;line-height:1.4}
+.hpill{display:inline-flex;align-items:center;gap:10px;height:46px;padding:0 20px 0 14px;border-radius:999px;border:2px solid var(--accent);background:rgba(11,27,51,.35);color:var(--accent);font-weight:700;font-size:15px;cursor:pointer}
+.hpill:hover:not(:disabled){background:rgba(242,140,40,.12);border-color:var(--accent);color:#ffb067}
+.hpill i{width:22px;height:22px;border-radius:50%;background:var(--accent);display:grid;place-items:center;color:#fff;font-style:normal;font-size:10px}
+.lkhero .wave{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:90px;display:block}
+.lkcard{position:relative;z-index:2;max-width:1360px;margin:-78px auto 0;background:#fff;border-radius:26px;box-shadow:0 18px 50px rgba(12,31,59,.12);padding:62px 44px 34px;text-align:center}
+.lkcard .lkico{position:absolute;left:50%;top:-38px;transform:translateX(-50%);width:84px;height:84px;border-radius:50%;background:#0b1b33;border:5px solid var(--accent);display:grid;place-items:center;color:#fff;box-shadow:0 8px 20px rgba(242,140,40,.35)}
+.lkcard .lkico::before,.lkcard .lkico::after{content:"";position:absolute;top:50%;width:min(28vw,380px);height:3px;border-radius:3px;background:#dfe6f1}
+.lkcard .lkico::before{right:calc(100% + 26px)}.lkcard .lkico::after{left:calc(100% + 26px)}
+.lkcard h2{margin:0;font-size:clamp(24px,2.6vw,36px);font-weight:800;color:#0b1b33;letter-spacing:-.01em}
+.lkcard .lksub{margin:8px 0 26px;color:#334155;font-size:16px}
+.lkrow{display:grid;grid-template-columns:minmax(200px,.75fr) minmax(240px,1.15fr) auto;gap:18px;align-items:center;text-align:left}
+.pillin{display:flex;flex-direction:row;align-items:center;gap:12px;color:#0b1b33;font-weight:400;height:62px;border:1px solid #dfe5ee;border-radius:999px;background:#fff;padding:0 22px;box-shadow:0 2px 6px rgba(12,31,59,.04)}
+.pillin:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(242,140,40,.18)}
+.pillin svg{flex:none;color:#0b1b33}
+.pillin select,.pillin input{flex:1;min-width:0;border:0!important;outline:0!important;background:transparent;height:58px;font-size:16.5px;color:#0b1b33;padding:0}
+.pillin select{appearance:none;-webkit-appearance:none;font-weight:600;cursor:pointer;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%230b1b33' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right center no-repeat;padding-right:24px}
+.pillin.inp{background:#f7f9fc}
+.lkgo{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:12px;height:62px;min-width:250px;padding:0 34px;border:0;border-radius:999px;background:linear-gradient(180deg,#ff9d3d,#f27a12);color:#fff;font-size:21px;font-weight:700;box-shadow:0 10px 22px rgba(242,122,18,.35)}
+.lkgo:hover:not(:disabled){background:linear-gradient(180deg,#ff9230,#e06c08)}
+.lkgo .spark{position:absolute;right:-26px;top:-22px;color:var(--accent);pointer-events:none}
+.gcount{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:22px;font-size:14px;color:#334155}
+.gdots{display:inline-flex;gap:6px}.gdots i{width:28px;height:8px;border-radius:6px;background:#e3e8f0}.gdots i.u{background:var(--accent)}
+.gcount b{color:#0b1b33}.gcount .glink{color:var(--accent-d);font-weight:700;cursor:pointer;text-decoration:underline;background:none;border:0;padding:0;font-size:14px}
+.gcount.out{color:#9f1239}.gcount.out b{color:#9f1239}
+.ucount{display:inline-flex;align-items:center;gap:8px;margin-top:18px;background:#ecfdf3;color:#166534;border-radius:999px;padding:6px 14px;font-size:13.5px;font-weight:600}
+.feats{display:grid;grid-template-columns:repeat(4,1fr);max-width:1240px;margin:28px auto 6px}
+.feat{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:4px 10px;font-size:17px;font-weight:600;color:#0b1b33;line-height:1.2}
+.feat+.feat{border-left:1px solid #dfe5ee}
+.feat .fi{width:62px;height:62px;border-radius:50%;background:#e9eef7;display:grid;place-items:center;color:#0b1b33}
+.feat small{display:block;font-size:12px;font-weight:500;color:var(--muted);margin-top:2px}
+#lookView #lookupOut{max-width:1360px;margin:22px auto 0}
+#lookView #lookupOut:empty{display:none}
+#lookView #lookupOut>p{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin:0}
+#lookView #lkEmpty{max-width:1360px;margin:22px auto 0}
+/* auth as a dialog (guests can close it) */
+#auth{background:rgba(8,20,40,.72);backdrop-filter:blur(3px)}
+#auth .lcard{position:relative}
+.xbtn{position:absolute;top:12px;right:12px;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:#fff;color:#0b1b33;display:grid;place-items:center;padding:0;font-size:0;cursor:pointer;z-index:3}
+.xbtn:hover:not(:disabled){background:#f1f5f9;color:#0b1b33;border-color:#cbd5e1}
+.awhy{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:10px;padding:10px 12px;font-size:13.5px;margin:0 0 14px;line-height:1.4}
+/* plans */
+.plwrap{max-width:1240px;margin:0 auto}
+.plhead{text-align:center;margin:6px 0 22px}.plhead h2{margin:0;font-size:clamp(24px,3vw,34px);color:#0b1b33;font-weight:800}.plhead p{margin:8px auto 0;color:var(--muted);max-width:640px;font-size:15px}
+.bill{display:inline-flex;background:#e9eef7;border-radius:999px;padding:4px;margin-top:16px}
+.bill button{background:transparent;border:0;color:#0b1b33;border-radius:999px;height:38px;padding:0 20px;font-weight:700}
+.bill button.on{background:#0b1b33;color:#fff}.bill button:hover:not(:disabled):not(.on){background:#dde4f0;color:#0b1b33}
+.plgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;align-items:stretch}
+.plan{position:relative;display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px 22px 20px;box-shadow:0 6px 20px rgba(12,31,59,.06)}
+.plan.hl{border:2px solid var(--accent);box-shadow:0 14px 34px rgba(242,140,40,.18)}
+.plan.cur{border:2px solid #16a34a}
+.plan .ptag{position:absolute;top:-13px;right:18px;background:var(--accent);color:#fff;font-size:12px;font-weight:800;border-radius:999px;padding:4px 12px}
+.plan.cur .ptag{background:#16a34a}
+.plan h3{margin:0;font-size:20px;color:#0b1b33}.plan .tl{color:var(--muted);font-size:13.5px;margin:4px 0 14px;min-height:18px}
+.plan .price{font-size:38px;font-weight:800;color:#0b1b33;letter-spacing:-.02em}.plan .price small{font-size:14px;font-weight:600;color:var(--muted);margin-left:4px}
+.plan .alt{font-size:12.5px;color:var(--muted);min-height:17px;margin-top:2px}
+.plan .lim{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0 14px}
+.plan .lim div{background:#f4f6fa;border-radius:12px;padding:10px 12px}.plan .lim b{display:block;font-size:17px;color:#0b1b33}.plan .lim span{font-size:11.5px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.plan ul{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px;font-size:14px;color:#1e293b}
+.plan li{display:flex;gap:9px;align-items:flex-start}.plan li::before{content:"✓";flex:none;width:20px;height:20px;border-radius:50%;background:#e7f6ee;color:#15803d;font-weight:800;font-size:12px;display:grid;place-items:center;margin-top:-1px}
+.plan .ben{border-top:1px dashed #e2e8f0;padding-top:10px;margin-top:auto}
+.plan .ben li::before{content:"★";background:#fff3e6;color:var(--accent-d)}
+.plan .pbtn{margin-top:14px;height:48px;border-radius:12px;font-size:15.5px;width:100%}
+.plnote{margin:20px 0 0;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 20px;font-size:14px;color:#334155;line-height:1.5}
+.plnote h4{margin:0 0 6px;color:#0b1b33;font-size:15px}.plnote pre{white-space:pre-wrap;font:inherit;margin:0}
+.plempty{background:#fff;border:1px dashed #cbd5e1;border-radius:16px;padding:22px;text-align:center;color:var(--muted)}
+.ovl{position:fixed;inset:0;z-index:90;background:#f4f6f9;overflow:auto;padding:26px 20px 40px}
+.ovl>.xbtn{position:fixed;top:16px;right:18px;width:46px;height:46px;box-shadow:0 4px 14px rgba(12,31,59,.15)}
+/* subscription details / user details */
+.subhero{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;background:linear-gradient(110deg,#0b1b33,#16345f);color:#fff;border-radius:20px;padding:24px 26px;margin-bottom:16px}
+.subhero h3{margin:0;font-size:26px}.subhero p{margin:4px 0 0;color:rgba(255,255,255,.8)}
+.spill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+.spill.active{background:#dcfce7;color:#166534}.spill.expiring{background:#ffe4e6;color:#be123c}.spill.expired{background:#fee2e2;color:#991b1b}.spill.free{background:#e0e7ff;color:#3730a3}.spill.pending{background:#fef3c7;color:#92400e}
+.sgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.sgrid .stat b{font-size:26px}
+.sbar{height:10px;border-radius:6px;background:#e9eef7;overflow:hidden;margin:6px 0 4px}.sbar i{display:block;height:100%;background:var(--accent);border-radius:6px}
+.swarn{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-radius:14px;padding:14px 18px;margin-bottom:16px;background:#fff1f2;border:1px solid #fecdd3;color:#9f1239;font-weight:600}
+.swarn.exp{background:#fef2f2;border-color:#fecaca;color:#991b1b}
+.swarn.pend{background:#fffbeb;border-color:#fde68a;color:#92400e}
+.fquota{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:#9a3412;background:#fff7ed;border:1px solid #fed7aa;border-radius:20px;padding:4px 11px;cursor:pointer}.fquota.out{color:#9f1239;background:#fff1f2;border-color:#fecdd3}
+.sbanner{max-width:1600px;margin:0 auto 14px}.sbanner.offpage{display:none!important}
+.kvg{display:grid;grid-template-columns:repeat(2,1fr);gap:0 28px}
+.uhead{display:flex;align-items:center;gap:18px;margin-bottom:6px}.uhead .bigav{width:72px;height:72px;font-size:24px}
+.uhead h3{margin:0;font-size:22px}.uhead p{margin:3px 0 0;color:var(--muted)}
+.rowbtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+/* request modal */
+.reqsum{background:#f4f6fa;border-radius:12px;padding:12px 14px;margin:0 0 12px;font-size:14px}
+.reqsum b{color:#0b1b33}
+/* fuel: diesel by region (reference design) */
+.fx{background:#f5f7fc;border:1px solid #e6ebf5;border-radius:26px;padding:22px;box-shadow:0 10px 30px rgba(12,31,59,.06);margin-bottom:16px}
+.fxhead{display:flex;align-items:center;gap:22px;background:#fff;border-radius:20px;padding:18px 22px;box-shadow:0 4px 16px rgba(12,31,59,.06);margin-bottom:20px;flex-wrap:wrap}
+.fxic{width:74px;height:74px;border-radius:18px;background:#0b1b33;color:#fff;display:grid;place-items:center;flex:none}
+.fxsep{width:2px;height:58px;background:#0b1b33;opacity:.85;flex:none}
+.fxhead h2{margin:0;font-size:clamp(22px,2.6vw,34px);font-weight:800;color:#0b1b33;letter-spacing:-.01em}
+.fxhead p{margin:4px 0 0;color:#475569;font-size:15px}
+.fxwk{margin-left:auto;display:flex;flex-direction:row;font-weight:400;align-items:center;gap:10px;height:56px;padding:0 18px;border:1.5px solid #d9e1ee;border-radius:16px;background:#f8fafd;color:#0b1b33}
+.fxwk select{border:0;background:transparent;font-size:16px;font-weight:600;color:#0b1b33;min-width:0;padding:0 4px;height:52px;outline:0!important;cursor:pointer}
+.fxsearch{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:0 0 18px}
+.fxsearch .pillin{flex:1;min-width:240px;height:56px;background:#fff}
+.fxsearch .pillin input{height:52px}
+.fxsearch .lkgo{height:56px;min-width:0;font-size:17px;padding:0 26px}
+.fxres{background:#fff;border-radius:18px;border:1px solid #e6ebf5;padding:16px 20px;margin-bottom:18px;display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center}
+.fxres .fxr-n{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.fxres .fxr-t{font-size:22px;font-weight:800;color:#0b1b33}
+.fxres .fxr-p{font-size:34px;font-weight:800;color:#0b1b33}.fxres .fxr-p small{font-size:14px;color:var(--muted);font-weight:600}
+.fxres .fxr-x{font-size:13.5px;color:#475569;line-height:1.5;flex:1;min-width:220px}
+.fxres.miss{color:#9f1239;font-weight:600}
+.fxgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.fxc{position:relative;background:#fff;border:1px solid #e9edf5;border-radius:18px;padding:18px 22px 20px;box-shadow:0 4px 14px rgba(12,31,59,.05);text-align:left;color:#0b1b33;cursor:pointer;font:inherit}
+.fxc:hover{box-shadow:0 8px 22px rgba(12,31,59,.1)}
+.fxc .fxt{display:flex;align-items:center;gap:14px}
+.fxc .pin{width:44px;height:44px;border-radius:50%;background:#e9eef7;display:grid;place-items:center;color:#0b1b33;flex:none}
+.fxc .nm{font-size:18px;font-weight:600;flex:1;min-width:0}
+.fxc .pr{font-size:26px;font-weight:800;letter-spacing:-.01em}
+.fxc .bar{height:14px;border-radius:8px;background:#e8ecf4;margin-top:16px;overflow:hidden}.fxc .bar i{display:block;height:100%;border-radius:8px;background:#0b1b33}
+.fxc .chg{font-size:12.5px;color:var(--muted);margin-top:8px}
+.fxc.hot{background:#fff7ef;border:1.5px solid #f9b77a}.fxc.hot .pin{background:#fde3cc;color:#b91c1c}.fxc.hot .bar{background:#fde3cc}.fxc.hot .bar i{background:linear-gradient(90deg,#ff9d3d,#f27a12)}
+.fxc.sel{outline:3px solid var(--accent);outline-offset:2px}
+.fxc .fbadge{position:absolute;top:-13px;right:14px;display:inline-flex;align-items:center;gap:5px;background:linear-gradient(180deg,#ff9d3d,#f27a12);color:#fff;font-size:13px;font-weight:700;border-radius:999px;padding:4px 12px;box-shadow:0 4px 10px rgba(242,122,18,.3)}
+.fxc .fbadge.low{background:#16a34a;box-shadow:none}
+.fxus{display:flex;flex-wrap:wrap;gap:14px 26px;align-items:center;margin-top:18px;background:#0b1b33;color:#fff;border-radius:18px;padding:16px 22px}
+.fxus .l{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:rgba(255,255,255,.7)}
+.fxus .p{font-size:30px;font-weight:800}.fxus .p small{font-size:13px;color:rgba(255,255,255,.7);margin-left:3px}
+.fxus .c{font-size:13.5px;color:rgba(255,255,255,.85)}.fxus .c .dn{color:#86efac}.fxus .c .up{color:#fca5a5}
+/* call button on every screen size */
+.callbtn{display:inline-flex!important;align-items:center;gap:5px;background:#16a34a;color:#fff!important;font-weight:700;font-size:12px;padding:3px 10px;border-radius:7px;text-decoration:none;margin-right:6px;vertical-align:middle}
+.callbtn:hover{background:#15803d}
+.cval .callbtn{margin:0 0 0 8px}
+@media(max-width:1100px){.lkrow{grid-template-columns:1fr 1fr}.lkrow .lkgo{grid-column:1 / -1}.fxgrid{grid-template-columns:repeat(2,1fr)}.sgrid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){
+  header.top{padding:10px 14px;gap:12px;border-bottom:0}
+  header.top .brand,header.top .vsep.v1{display:none}
+  header.top .vsep{height:34px}
+  .crumbs{flex:1;min-width:0}.crumbs small{font-size:10.5px;overflow:hidden;text-overflow:ellipsis}.crumbs b{font-size:16px}
+  .hright{gap:8px}
+  .signin{height:40px;padding:0 10px 0 6px;font-size:12px;gap:6px;white-space:nowrap}.signin .sic{width:24px;height:24px}
+  .signin>svg:last-child{display:none}
+  .hbtn{height:38px;padding:0 10px}.hbtn span{display:none}
+  nav.dock{position:fixed;left:8px;right:8px;bottom:calc(6px + env(safe-area-inset-bottom));margin:0;border-radius:20px;padding:4px 4px;box-shadow:0 -2px 22px rgba(12,31,59,.14)}
+  nav.dock button{height:60px;font-size:13px;gap:4px}
+  nav.dock button+button::before{top:16px;bottom:16px}
+  body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  #toast{bottom:calc(92px + env(safe-area-inset-bottom))}
+  #upd{bottom:calc(92px + env(safe-area-inset-bottom))}
+  .lkhero{margin:-12px -10px 0;padding:24px 18px 96px;min-height:0}
+  .lkhero .himg{width:64%;top:112px;bottom:auto;height:190px;background-position:30% center;background-size:cover;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 30%);mask-image:linear-gradient(90deg,transparent 0,#000 30%)}
+  .lkhero h2{font-size:clamp(25px,7.4vw,34px)}
+  .lkhero .htxt{max-width:none}
+  .lkhero p{font-size:15px;max-width:50%;margin-top:4px;text-shadow:0 1px 8px rgba(11,27,51,.9)}
+  .hpill{height:42px;font-size:14px}
+  .lkcard{margin:-64px 4px 0;border-radius:22px;padding:54px 18px 22px}
+  .lkcard .lkico{width:70px;height:70px;top:-34px}
+  .lkcard .lkico::before,.lkcard .lkico::after{width:22vw}
+  .lkcard h2{font-size:26px}.lkcard .lksub{font-size:15px;margin-bottom:18px}
+  .lkrow{grid-template-columns:1fr;gap:12px}
+  .pillin{height:56px}.pillin select,.pillin input{height:52px;font-size:16px}
+  .lkgo{height:58px;min-width:0;width:100%;font-size:20px}
+  .lkgo .spark{right:-12px;top:-22px}
+  .feats{grid-template-columns:repeat(4,1fr);margin-top:22px}
+  .feat{font-size:13.5px;padding:2px 4px}.feat .fi{width:52px;height:52px}.feat small{display:none}
+  .fxgrid{grid-template-columns:1fr}
+  .fx{padding:12px;border-radius:20px}
+  .fxhead{gap:14px;padding:14px}.fxic{width:56px;height:56px}.fxsep{display:none}
+  .fxwk{margin-left:0;width:100%}
+  .sgrid{grid-template-columns:repeat(2,1fr)}.sgrid .stat b{font-size:19px}
+  .kvg{grid-template-columns:1fr}
+  .ovl{padding:18px 10px 30px}
+  .wmenu{position:fixed;right:10px;left:10px;top:64px}
+}
+@media(max-width:380px){.signin{font-size:0;gap:0;padding:0 6px}.signin .sic{width:26px;height:26px}.signin::after{content:"Sign in";font-size:12.5px;margin-left:6px}}
 </style>
 </head>
 <body>
-<div id="auth"><div class="lcard">
+<div id="auth" hidden><div class="lcard" role="dialog" aria-modal="true" aria-labelledby="aTitle">
+  <button type="button" class="xbtn" id="aClose" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   <img id="aLogo" alt="Zulu Logistics">
-  <h1>Zulu Logistics <span>Leads Hunter</span></h1>
+  <h1 id="aTitle">Zulu Logistics <span>Leads Hunter</span></h1>
   <p class="lsub">Sign in to find and call new carrier leads.</p>
+  <p class="awhy" id="aWhy" hidden></p>
   <div id="aLoading" class="lnote">Loading…</div>
   <div id="aForms" hidden>
     <div class="ltabs"><button type="button" class="on" id="tIn">Sign in</button><button type="button" id="tUp">Create account</button></div>
@@ -544,22 +758,46 @@ input.note{width:190px;padding:5px 7px;border:1px solid var(--line);border-radiu
     <button class="primary" id="mSend">Send email</button>
   </div>
 </div></div>
+<div class="ovl" id="plansOvl" hidden role="dialog" aria-modal="true" aria-label="Subscription plans"><button type="button" class="xbtn" id="plansX" aria-label="Close plans" title="Close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div id="plansOvlBody"></div></div>
+<div class="modal" id="reqModal" hidden><div class="mbox"><h3 id="reqTitle">Choose this plan</h3>
+  <div class="reqsum" id="reqSum"></div>
+  <div class="plnote" id="reqPay" style="margin:0 0 12px"></div>
+  <label class="lf">Message for Zulu Logistics (optional)<textarea id="reqMsg" rows="3" maxlength="500" placeholder="For example: paid by Zelle today, reference 12345"></textarea></label>
+  <p class="acmsg err" id="reqErr"></p>
+  <div class="mact"><button class="ghost" data-close>Cancel</button><button class="primary" id="reqOk">Send request</button></div></div></div>
 <div class="modal" id="saveModal" hidden><div class="mbox"><h3>Save this list</h3>
   <label class="lf">List name<input id="saveName"></label>
   <p class="muted" id="saveInfo" style="font-size:13px;margin:0 0 6px"></p>
   <div class="mact"><button class="ghost" data-close>Cancel</button><button class="primary" id="saveOk">Save list</button></div></div></div>
-<header>
-  <div class="brand"><img src="data:image/png;base64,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" alt="Zulu Logistics"><div><h1>Zulu Logistics <span style="color:var(--accent)">Leads Hunter</span></h1><p>New carrier authorities from FMCSA Motus, with company, phone, email, truck type and fleet size.</p></div></div>
-  <nav class="seg" aria-label="Views"><button id="tabFind" data-m="Find" class="on"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v9H3zM14 9h4l3 3v3h-7z"/><circle cx="7" cy="17" r="1.8"/><circle cx="17" cy="17" r="1.8"/></svg><span>Find New Carriers</span></button><button id="tabLists" data-m="Lists"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg><span>My Lists</span> <b class="badge" id="listCount" hidden>0</b></button><button id="tabLook" data-m="Look up"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M6 16c.6-1.6 1.7-2.3 3-2.3s2.4.7 3 2.3M15 10h3M15 13h3"/></svg><span>Look up a Carrier</span></button><button id="tabFuel" data-m="Fuel"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 22V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v17M3 22h12M6 8h6M15 10h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V9l-3-3"/></svg><span>Fuel Prices</span></button><button id="tabAdmin" data-m="Usage" hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Usage</span></button></nav>
-  <div class="who" id="who" hidden><button class="whoBtn" id="whoBtn" title="My Account" aria-label="My Account"><span class="av" id="whoAv"></span><span hidden><b id="whoName"></b><small id="whoMail"></small></span></button></div>
+<header class="top">
+  <div class="brand"><img src="data:image/png;base64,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" alt="Zulu Logistics"></div>
+  <span class="vsep v1"></span>
+  <span class="htruck"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h12v9H2zM14 10h4l3 3v3h-7"/><circle cx="6" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/><path d="M5 10h6M5 13h4"/></svg></span>
+  <span class="vsep"></span>
+  <div class="crumbs"><small id="crumb">Workspace / Look up a Carrier</small><b id="ptitle">Look up a Carrier</b></div>
+  <div class="hright">
+    <button type="button" class="signin" id="signInBtn" hidden><span class="sic"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span>Sign In to Access Leads <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
+    <button type="button" class="hbtn" id="subBtn" hidden title="Subscription details"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/></svg><span id="subBtnTxt">My plan</span><b class="rdot" id="subDot" hidden>!</b></button>
+    <div class="who" id="who" hidden><button class="whoBtn" id="whoBtn" title="My Account" aria-label="My Account" aria-haspopup="menu"><span class="av" id="whoAv"></span><span hidden><b id="whoName"></b><small id="whoMail"></small></span></button><b class="rdot" id="whoDot" hidden>!</b>
+      <div class="wmenu" id="whoMenu" role="menu" hidden>
+        <div class="wm-h"><b id="wmName"></b><small id="wmMail"></small></div>
+        <button type="button" role="menuitem" data-go="userView"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>User details</button>
+        <button type="button" role="menuitem" data-go="subView" id="wmSub"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/></svg>Subscription details</button>
+        <button type="button" role="menuitem" data-go="plansView"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg>Subscription plans</button>
+        <button type="button" role="menuitem" data-go="accountView"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Account settings</button>
+        <button type="button" role="menuitem" id="wmOut"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Sign out</button>
+      </div>
+    </div>
+  </div>
 </header>
 <main>
+<div class="sbanner" id="subBanner" hidden></div>
 
-<section id="findView">
+<section id="findView" hidden>
 <div class="panel">
   <div class="panel-head">
     <div><h2 title="Choose how old the authority should be (or exact dates) to pull carriers with full contact and fleet details.">Search New Authorities</h2><p>Choose how old the authority should be (or exact dates) to pull carriers with full contact and fleet details.</p></div>
-    <span class="live"><i></i>Live FMCSA data</span>
+    <span style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="fquota" id="fQuota" hidden></span><span class="live"><i></i>Live FMCSA data</span></span>
   </div>
   <div class="form">
     <div class="field"><span class="lbl">Authority age</span>
@@ -649,26 +887,43 @@ input.note{width:190px;padding:5px 7px;border:1px solid var(--line);border-radiu
 </div>
 </section>
 
-<section id="lookView" hidden>
-<div class="panel">
-  <div class="panel-head"><div><h2 title="Enter any USDOT or MC number. Click any number, name, phone, email or address to copy it.">Look up a Carrier</h2><p>Enter any USDOT or MC number to see the company, contacts, fleet and authority history. Click any number, name, phone, email or address to copy it.</p></div></div>
-  <div class="form">
-    <div class="field"><span class="lbl">Search by</span>
-      <select id="lkMode" style="min-width:170px">
+<section id="lookView">
+<div class="lkhero">
+  <div class="himg" role="img" aria-label="Zulu Logistics truck on the highway at sunset"></div>
+  <div class="htxt">
+    <h2>Your Next Carrier <em>Is Just a Search Away</em></h2>
+    <svg class="swoosh" viewBox="0 0 400 10" preserveAspectRatio="none" aria-hidden="true"><path d="M2 8 C120 1 280 1 398 5" stroke="#f28c28" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
+    <p>Find carriers quickly and easily with our powerful search tools.</p>
+    <button type="button" class="hpill" id="lkExample" title="Puts a real example DOT number in the search box"><i>▶</i>Try an example</button>
+  </div>
+  <svg class="wave" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 52 C 240 8 520 8 760 40 S 1220 70 1440 22 L1440 90 L0 90Z" fill="#f28c28" opacity=".9"/><path d="M0 66 C 260 24 540 26 780 54 S 1230 84 1440 40 L1440 90 L0 90Z" fill="#3b6fd8" opacity=".55"/><path d="M0 74 C 260 36 560 38 800 62 S 1240 90 1440 52 L1440 90 L0 90Z" fill="#f4f6f9"/></svg>
+</div>
+<div class="lkcard">
+  <div class="lkico"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></div>
+  <h2>Look up a Carrier</h2>
+  <p class="lksub"><span id="lkLbl">Enter a DOT, MC, phone, email or company name.</span> Click any value to copy it.</p>
+  <div class="lkrow">
+    <label class="pillin" title="Search by"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><select id="lkMode">
         <option value="auto">Auto-detect</option>
         <option value="dot">DOT number</option>
         <option value="mc">MC number</option>
         <option value="phone">Phone number</option>
         <option value="email">Email address</option>
         <option value="name">Company name</option>
-      </select></div>
-    <div class="field" style="flex:1;max-width:420px"><span class="lbl" id="lkLbl">DOT, MC, phone, email or company name</span><input id="lk" placeholder="e.g. 6960618, MC463536 or Safequick Logistics"></div>
-    <div class="field"><span class="lbl">&nbsp;</span><button id="lkGo" class="primary"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Look Up</span></button></div>
+      </select></label>
+    <label class="pillin inp"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg><input id="lk" placeholder="e.g. 4418201 or MC1712044" autocomplete="off" enterkeyhint="search" aria-label="DOT, MC, phone, email or company name"></label>
+    <button id="lkGo" class="lkgo"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Look Up <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg><svg class="spark" width="34" height="30" viewBox="0 0 34 30" aria-hidden="true"><path d="M6 14 2 4M16 12 18 2M24 18l8-6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
   </div>
-  <div class="hint">Enter a USDOT or MC number, a phone number, an email or a company name. If it matches more than one carrier, you’ll choose which one you meant.</div>
-  <div class="trust"><span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg><span><b id="recCount">4.5M+</b> carrier records</span></span><span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 0 1-14.3 4.9M4 12a8 8 0 0 1 14.3-4.9"/><path d="M18 3v4.5h-4.5M6 21v-4.5h4.5"/></svg>Updated daily</span><span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h18L12 4zM5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></svg>Official FMCSA data</span><span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/></svg>Insurance &amp; BOC-3 included</span></div>
-  <div id="lookupOut"></div>
+  <div class="gcount" id="gCount" hidden></div>
+  <div id="uCount" hidden></div>
 </div>
+<div class="feats">
+  <div class="feat"><span class="fi"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><span>Fast<br>Search<small>Answers in seconds</small></span></div>
+  <div class="feat"><span class="fi"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span><span>Trusted<br>Data<small><b id="recCount">4.5M+</b> FMCSA records</small></span></div>
+  <div class="feat"><span class="fi"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M7 16v-4M12 16V9M17 16V5M17 5l-3 3M17 5l3 3"/></svg></span><span>Get<br>Leads<small>New authorities daily</small></span></div>
+  <div class="feat"><span class="fi"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="2" y="14" width="5" height="6" rx="2"/><rect x="17" y="14" width="5" height="6" rx="2"/><path d="M20 20a4 4 0 0 1-4 3h-2"/></svg></span><span>Dedicated<br>Support<small>Zulu Logistics team</small></span></div>
+</div>
+<div id="lookupOut"></div>
 <section id="lkEmpty" class="guide"><div class="ghead"><h3>How to look up a carrier</h3><p>Find any carrier’s full profile in a few seconds.</p></div><div class="gsteps"><div class="gstep"><div class="gtop"><span class="gnum">1</span><span class="gic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></span></div><h4>Choose “Search by”</h4><p>Leave it on <b>Auto-detect</b>, or pick DOT, MC, phone, email or company name.</p></div><div class="gstep"><div class="gtop"><span class="gnum">2</span><span class="gic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V5h16v2M9 19h6M12 5v14"/></svg></span></div><h4>Type what you have</h4><p>A DOT (<b>6960618</b>), MC (<b>MC463536</b>), phone (<b>(334) 500-0975</b>), email, or part of the company name.</p></div><div class="gstep"><div class="gtop"><span class="gnum">3</span><span class="gic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span></div><h4>Click Look Up</h4><p>If more than one carrier matches, you’ll get a list to pick from, with city, trucks and status.</p></div><div class="gstep"><div class="gtop"><span class="gnum">4</span><span class="gic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M6 16c.6-1.6 1.7-2.3 3-2.3s2.4.7 3 2.3M15 10h3M15 13h3"/></svg></span></div><h4>Review the profile</h4><p>Contacts, fleet, cargo, insurance, BOC-3 agent and any <b>suspension warnings</b> appear on one card.</p></div><div class="gstep"><div class="gtop"><span class="gnum">5</span><span class="gic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></span></div><h4>Copy what you need</h4><p>Click any number, name, phone or email to copy it, or use <b>Copy all</b> for the full summary.</p></div></div><div class="gtips"><div class="gtip"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg><span>A red warning means FMCSA has served a suspension notice. Check it before signing the carrier.</span></div><div class="gtip"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg><span>No match by phone or email? The carrier may have changed it. Try the company name or DOT.</span></div><div class="gtip"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg><span>Use <b>SAFER</b> on the card for FMCSA’s official snapshot and older history.</span></div></div></section>
 </section>
 <section id="listsView" hidden>
@@ -750,6 +1005,28 @@ input.note{width:190px;padding:5px 7px;border:1px solid var(--line);border-radiu
   </div>
 
 </section>
+<section id="subView" hidden>
+  <div class="lhead"><div><h2>Subscription details</h2><p>Your plan, today's lead searches and when your plan ends. Only you can see this.</p></div><button class="ghost sm" id="subRefresh">Refresh</button></div>
+  <div id="subBody"><div class="panel fwait">Loading your subscription…</div></div>
+</section>
+<section id="plansView" hidden>
+  <div id="plansPage"></div>
+</section>
+<section id="userView" hidden>
+  <div class="lhead"><div><h2>User details</h2><p>Your account and subscription. Only you can see this page.</p></div><button class="ghost sm" id="uEdit">Edit profile &amp; password</button></div>
+  <div class="acgrid">
+    <div class="panel acard"><div class="uhead"><div class="bigav" id="uAv"></div><div><h3 id="uName"></h3><p id="uMail"></p></div></div>
+      <div class="acinfo">
+        <div class="brow"><span>Full name</span><b id="uName2"></b></div>
+        <div class="brow"><span>Email</span><b id="uMail2"></b></div>
+        <div class="brow"><span>Account type</span><b id="uType"></b></div>
+        <div class="brow"><span>Member since</span><b id="uSince"></b></div>
+        <div class="brow"><span>Last sign-in</span><b id="uLast"></b></div>
+        <div class="brow"><span>Gmail for sending</span><b id="uGmail">—</b></div>
+      </div></div>
+    <div class="panel acard"><h3>Subscription</h3><div id="uSub"><p class="muted">Loading…</p></div></div>
+  </div>
+</section>
 <section id="fuelView" hidden>
   <div class="fhead">
     <div><h2>Diesel prices</h2><p>On-highway diesel, dollars per gallon including taxes. EIA publishes new prices every Monday; Leads Hunter checks for them every day.</p></div>
@@ -758,21 +1035,31 @@ input.note{width:190px;padding:5px 7px;border:1px solid var(--line);border-radiu
   <div id="fBody"><div class="panel fwait">Getting this week’s diesel prices…</div></div>
 </section>
 <section id="adminView" hidden>
-  <div class="lhead"><div><h2>Usage</h2><p>Only admins see this page. It shows how many people use Leads Hunter, not who they are.</p></div><button class="ghost sm" id="usRefresh">Refresh</button></div>
+  <div id="myUsage"></div>
+  <div id="admOnly" hidden>
+  <div class="lhead"><div><h2>Everyone's usage</h2><p>Only admins see this part. It shows how many people use Leads Hunter, not who they are.</p></div><button class="ghost sm" id="usRefresh">Refresh</button></div>
   <div class="stats" id="kpis"></div>
   <div class="admgrid2">
     <div class="panel"><div class="panel-head"><div><h2>People using it each day</h2><p>Last 14 days (New York time)</p></div></div><div class="bars" id="dailyBars"></div></div>
     <div class="panel"><div class="panel-head"><div><h2>New accounts each day</h2><p>Last 14 days (New York time)</p></div></div><div class="bars" id="newBars"></div></div>
   </div>
+  </div>
 </section>
 </main>
+<nav class="dock" id="dock" aria-label="Views"><button id="tabLook" data-m="Look up"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="15" rx="2"/><circle cx="11" cy="11" r="3.2"/><path d="m13.5 13.5 3 3"/></svg><span>Look up</span></button><button id="tabLists" data-m="Lists"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span>Lists</span> <b class="badge" id="listCount" hidden>0</b></button><button id="tabFind" data-m="Leads"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h12v9H2zM14 10h4l3 3v3h-7"/><circle cx="6" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/><path d="M5 10h6M5 13h4"/></svg><span>Leads</span></button><button id="tabFuel" data-m="Fuel"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16M3 21h13M15 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3"/><path d="M7 7h5v4H7z"/></svg><span>Fuel</span></button><button id="tabAdmin" data-m="Usage"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M7 16V9M12 16V4M17 16v-5"/></svg><span>Usage</span></button></nav>
 <footer><div class="fsrc-m">Official FMCSA data · Updated daily</div><div class="fsrc">Source: FMCSA Motus Authority History and Company Census (data.transportation.gov). Grants from June 2026 are complete; older ones come from records FMCSA carried into Motus. Roughly 250–300 new authorities a day — a week loads in seconds, several months can take a few minutes.</div><div>Powered by <b>Prohauls Services</b></div></footer>
 
 <script>
 const API='https://data.transportation.gov/resource/';
-// Free Socrata app token for data.transportation.gov. With a token, FMCSA's data site limits by app instead of
-// by office IP address, so the whole team can search at once. App tokens are meant to be public (not a password).
-const APP_TOKEN='0T7jOuRygUpAqSEsxAnv1gPKX';
+// FMCSA data is asked through Leads Hunter's server function "lh-api". It checks sign-in and the free/plan
+// limits on the server, adds the Socrata app token, and only answers with a short-lived ticket it signed itself.
+const APP_TOKEN=true; // token now lives in the server function (4 parallel requests, as before)
+const LH_API='https://tjrmfgaknoabduajlvrq.supabase.co/functions/v1/lh-api';
+const TK={u:null,g:null,s:null}; // u: signed-in user, g: guest look up, s: one paid-for lead search
+function viaGate(url){const path=url.slice(API.length);let w='';
+  try{w=decodeURIComponent((path.match(/[?&]\$where=([^&]*)/)||[])[1]||'')}catch(e){}
+  const t=/status_change_date/.test(w)?TK.s:(TK.u||TK.g);
+  return LH_API+'?p='+encodeURIComponent(path)+(t?'&t='+encodeURIComponent(t):'');}
 let onThrottle=null;
 const AUTH='yu5v-wbh6', CENSUS='az4n-8mr2';
 const CALL=['Not Called','No Answer','Voicemail','Call Back','Interested','Not Interested','Already Has Dispatcher','Signed Up','Wrong Number'];
@@ -843,13 +1130,14 @@ document.addEventListener('click',async e=>{const el=e.target.closest('.cp'); if
   try{await navigator.clipboard.writeText(v)}catch(_){const a=document.createElement('textarea');a.value=v;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(__){}a.remove()}
   COPIED.add(v); document.querySelectorAll('.cp').forEach(x=>{if(x.dataset.copy===v)x.classList.add('copied')});
   el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
-  toast('<b>Copied</b> '+esc(v.length>40?v.slice(0,40)+'…':v));
+  const what=/^[\d\s()+.-]{10,}$/.test(v)&&v.replace(/\D/g,'').length>=10?'Phone number copied':/@/.test(v)?'Email copied':'Copied';
+  toast(`<b>✓ ${what}</b> `+esc(v.length>40?v.slice(0,40)+'…':v));
 });
 const status=(t,err)=>{$('status').textContent=t;$('status').className=err?'err':''};
 
 // XHR instead of fetch: some browser extensions wrap fetch() and break on AbortSignal
 function xhrJSON(url,timeoutMs){
-  if(APP_TOKEN&&url.startsWith(API)) url+=(url.includes('?')?'&':'?')+'$$app_token='+encodeURIComponent(APP_TOKEN);
+  if(url.startsWith(API)) url=viaGate(url);
   return new Promise((res,rej)=>{
     const x=new XMLHttpRequest(); x.open('GET',url,true); x.timeout=timeoutMs; x.setRequestHeader('Accept','application/json');
     x.onload=()=>{ if(x.status>=200&&x.status<300){ try{res(JSON.parse(x.responseText))}catch(e){rej(new Error('Bad data from FMCSA'))} }
@@ -859,9 +1147,12 @@ function xhrJSON(url,timeoutMs){
   });
 }
 async function getJSON(url,timeoutMs=30000,tries=4){
+  let renewed=false;
   for(let i=0;i<tries;i++){
     try{ return await xhrJSON(url,timeoutMs); }
     catch(e){
+      // ticket ran out (signed-in users get a new one; guests start a new look up)
+      if(e.status===401&&!renewed&&window.LH&&await LH.renew()){renewed=true;i--;continue}
       if(i===tries-1||(e.status&&e.status<500&&e.status!==429)) throw e;
       const wait=e.status===429?Math.min(15000,Math.max(e.retryAfter*1000,2000*(i+1))):1000*(i+1);
       if(e.status===429&&onThrottle) onThrottle(wait);
@@ -918,6 +1209,9 @@ function likely(c){
 async function run(){
   const f=ymd($('from').value), t=ymd($('to').value);
   if(!f||!t||f>t){status('Please pick a valid date range.',true);return}
+  // every search is counted on the server (daily limit of the user's plan)
+  $('go').disabled=true;
+  if(window.LH&&!(await LH.startSearch(f,t))){$('go').disabled=false;return}
   $('go').disabled=true; $('results').hidden=true;
   try{
     status('Step 1 of 2: getting new authorities from Motus…');
@@ -1104,7 +1398,7 @@ function filterRows(rows,keepUnk){
 const COLS=[['#',null],['MC / DOT','mc'],['Company','name'],['Phone / Email','phone'],['Location','state'],['Trucks','pu'],['Fleet size','size'],['Age','age'],['Status now','now'],['Call status',null],['SAFER',null]];
 const mailBtn=(to,co,ow,mc,dot)=>`<button type="button" class="mailbtn" data-to="${esc(to)}" data-co="${esc(co||'')}" data-ow="${esc(ow||'')}" data-mc="${esc(mc||'')}" data-dot="${esc(dot||'')}" title="Email this carrier from your own email">✉ Email${(EMAILED[String(to).toLowerCase()]?' <span class="sent">· sent</span>':'')}</button>`;
 let EMAILED={};try{EMAILED=JSON.parse(localStorage.getItem('lhEmailed')||'{}')}catch(e){}
-const telBtn=n=>{const t=String(n||'').replace(/[^\d+]/g,'');return t.length>=10?`<a class="callbtn" href="tel:${t}" aria-label="Call ${esc(n)}"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>Call</a>`:''};
+const telBtn=n=>{let t=String(n||'').replace(/[^\d+]/g,'');if(/^\d{10}$/.test(t))t='+1'+t;else if(/^1\d{10}$/.test(t))t='+'+t;return t.replace('+','').length>=10?`<a class="callbtn" href="tel:${t}" title="Call ${esc(n)} with this phone or computer's calling app" aria-label="Call ${esc(n)}"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>Call</a>`:''};
 function render(){
   const all=filtered(); const r=all.slice(0,shown);
   const unkOn=$('fUnk').checked, T=msSel('fType').size||msSel('fEquip').size, Z=msSel('fSize').size;
@@ -1187,7 +1481,10 @@ $('tbl').addEventListener('change',e=>{const s=e.target.closest('select[data-dot
 // single lookup
 let lkMode='auto';
 const LKH={auto:['DOT, MC, phone, email or company name','e.g. 6960618, MC463536 or Safequick Logistics'],dot:['USDOT number','e.g. 6960618'],mc:['MC number','e.g. 463536 or MC-463536'],phone:['Phone number','e.g. (334) 500-0975'],email:['Email address','e.g. name@company.com'],name:['Company name','e.g. Safequick Logistics']};
-$('lkMode').addEventListener('change',()=>{lkMode=$('lkMode').value;$('lkLbl').textContent=LKH[lkMode][0];$('lk').placeholder=LKH[lkMode][1];$('lk').focus()});
+const LKS={auto:'a DOT, MC, phone, email or company name',dot:'a USDOT number',mc:'an MC number',phone:'a phone number',email:'an email address',name:'a company name'};
+$('lkMode').addEventListener('change',()=>{lkMode=$('lkMode').value;$('lkLbl').textContent=`Enter ${LKS[lkMode]}.`;$('lk').placeholder=lkMode==='auto'?'e.g. 4418201 or MC1712044':LKH[lkMode][1];$('lk').focus()});
+$('lkExample').onclick=()=>{$('lkMode').value='auto';lkMode='auto';$('lkLbl').textContent=`Enter ${LKS.auto}.`;$('lk').value='6960618';$('lk').focus();
+  toast('Example DOT number filled in. Press <b>Look Up</b> to see the carrier.')};
 async function pickCarrier(cands,what){
   const out=$('lookupOut');
   const inList=encodeURIComponent(`dot_number in(${cands.map(c=>`'${c.dot}'`).join(',')})`);
@@ -1264,7 +1561,10 @@ async function dotsForMC(num,prefix){
 const anyHit=ps=>new Promise(res=>{let left=ps.length;ps.forEach(p=>p.then(x=>{if(x&&x.length)res(true);else if(--left===0)res(false)},()=>{if(--left===0)res(false)}))});
 async function lookup(){
   $('lkEmpty').hidden=true;
-  const typed=$('lk').value.trim(); const raw=typed.toUpperCase().replace(/[\s\-#:.]/g,''); const out=$('lookupOut'); if(!raw) return;
+  const typed=$('lk').value.trim(); const raw=typed.toUpperCase().replace(/[\s\-#:.]/g,''); const out=$('lookupOut'); if(!raw){$('lk').focus();return}
+  // guests: takes 1 of the free look ups on the server; signed-in users: free
+  out.innerHTML='<p class="muted">Starting look up…</p>';
+  if(window.LH&&!(await LH.startLookup())){if(out.textContent==='Starting look up…')out.innerHTML='';return}
   out.innerHTML='<p class="muted">Looking up…</p>';
   try{
     const digits=typed.replace(/\D/g,'');
@@ -1383,7 +1683,7 @@ async function showCarrier(dot,note='',pre=null){
       <div class="prof-grid">
         <section class="box"><h4>${ico('user',15)} Contact</h4>
           ${row('user','Owner / Officer',ow?cp(ow):'')}
-          ${row('phone','Phone',ph?`<b>${cp(ph)}</b>${cell?`<div class="sub" style="margin-top:4px">Cell ${cp(cell)}</div>`:''}`:'')}
+          ${row('phone','Phone',ph?`<b>${cp(ph)}</b>${telBtn(ph)}${cell?`<div class="sub" style="margin-top:4px">Cell ${cp(cell)}${telBtn(cell)}</div>`:''}`:(cell?`Cell <b>${cp(cell)}</b>${telBtn(cell)}`:''))}
           ${row('mail','Email',c.email_address?cp(c.email_address.toLowerCase())+mailBtn(c.email_address.toLowerCase(),c.legal_name,ow,mcs[0]||'',dot):'')}
           ${row('pin','Address',addr?cp(addr):'')}
         </section>
@@ -1412,7 +1712,7 @@ $('lkGo').onclick=lookup;
 getJSON(`${API}${CENSUS}.json?$select=count(*) as n`).then(r=>{const v=+r[0].n;if(v)$('recCount').textContent=(v/1e6).toFixed(1).replace(/\.0$/,'')+'M+'}).catch(()=>{}); $('lk').addEventListener('keydown',e=>{if(e.key==='Enter')lookup()});
 
 // ---- live update check (works when hosted on the web) ----
-const APP_VERSION='2026.12.14-1';
+const APP_VERSION='2026.12.14-2';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   xhrJSON('version.json?t='+Date.now(),10000).then(v=>{
@@ -1447,7 +1747,7 @@ function capReset(){ capTok=null; if(capId!==null&&window.turnstile) turnstile.r
 const capOpt=()=>TS_KEY?{captchaToken:capTok}:{};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let sb=null, me=null, isAdmin=false, hb=null;
+let sb=null, me=null, isAdmin=false, hb=null, JUST=false, PENDING_VIEW=null, SUB=null, GUEST=null, PLANS=null;
 $('aLogo').src=document.querySelector('header .brand img').src;
 
 const msg=(t,ok)=>{$('aMsg').textContent=t||'';$('aMsg').className=ok?'ok':'err'};
@@ -1473,18 +1773,18 @@ async function ensureSession(){
   if(!session){expired();return false}
   return true}
 async function expired(){if(!me)return;try{await sb.auth.signOut({scope:'local'})}catch(e){}
-  leave();msg('Your sign-in expired. Please sign in again.');}
+  leave();showAuth('Your sign-in expired. Please sign in again.');}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&me&&sb)
   sb.auth.getSession().then(({data})=>{if(!data.session)expired()}).catch(()=>{})});
 
-$('inForm').onsubmit=async e=>{e.preventDefault();if(capNeed())return;msg('Signing in…',true);
+$('inForm').onsubmit=async e=>{e.preventDefault();if(capNeed())return;msg('Signing in…',true);JUST=true;
   const {error}=await sb.auth.signInWithPassword({email:$('inEmail').value.trim(),password:$('inPass').value,options:capOpt()});capReset();
-  if(error) return msg(friendly(error)); track('login');};
-$('upForm').onsubmit=async e=>{e.preventDefault();if(capNeed())return;msg('Creating your account…',true);
+  if(error){JUST=false;return msg(friendly(error))} track('login');};
+$('upForm').onsubmit=async e=>{e.preventDefault();if(capNeed())return;msg('Creating your account…',true);JUST=true;
   const {data,error}=await sb.auth.signUp({email:$('upEmail').value.trim(),password:$('upPass').value,
     options:{data:{full_name:$('upName').value.trim()},emailRedirectTo:location.origin+location.pathname,...capOpt()}});capReset();
-  if(error) return msg(friendly(error));
-  if(!data.session) return msg('Account created. Check your email to confirm, then sign in.',true);
+  if(error){JUST=false;return msg(friendly(error))}
+  if(!data.session){JUST=false;return msg('Account created. Check your email to confirm, then sign in.',true)}
   track('login');};
 $('forgot').onclick=async()=>{const em=$('inEmail').value.trim(); if(!em) return msg('Type your email above first, then click Forgot password.');if(capNeed())return;
   const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname,...capOpt()});capReset();
@@ -1494,23 +1794,41 @@ $('pwForm').onsubmit=async e=>{e.preventDefault();if(!await ensureSession())retu
 $('signOut').onclick=async()=>{await sb.auth.signOut();};
 
 async function enter(user){ATT=[];
-  me=user; $('auth').hidden=true; $('who').hidden=false;
+  me=user; $('auth').hidden=true; $('who').hidden=false; $('signInBtn').hidden=true; $('subBtn').hidden=false; TK.g=null;
+  const fresh=JUST; JUST=false;
   paintUser(user);
   track(null);
   clearInterval(hb); hb=setInterval(()=>{if(document.visibilityState==='visible')track(null)},120000);
   try{const {data}=await sb.rpc('lh_is_admin'); isAdmin=!!data;}catch(e){isAdmin=false}
-  $('tabAdmin').hidden=!isAdmin; paintUser(user);
+  $('admOnly').hidden=!isAdmin; paintUser(user);
+  await loadSub();
+  if(fresh){const v=PENDING_VIEW;PENDING_VIEW=null;if(v)showView(v);openPlans(true)}
+  else{let v=null;try{v=localStorage.getItem('lhView')}catch(e){}showView(v&&$(v)?v:'findView')}
   await loadLists();
 }
-function leave(){capInit();me=null;ATT=[];isAdmin=false;clearInterval(hb);LISTS=[];$('who').hidden=true;$('tabAdmin').hidden=true;
-  $('aLoading').hidden=true;$('aForms').hidden=false;$('auth').hidden=false;$('inPass').value='';showView('findView');}
+function leave(){capInit();me=null;ATT=[];isAdmin=false;clearInterval(hb);LISTS=[];SUB=null;TK.u=null;TK.s=null;
+  $('who').hidden=true;$('subBtn').hidden=true;$('signInBtn').hidden=false;$('admOnly').hidden=true;$('whoMenu').hidden=true;
+  $('aLoading').hidden=true;$('aForms').hidden=false;$('inPass').value='';paintSub();guestHello();showView('lookView');}
 
 // ---- views / tabs ----
 const VIEWS={tabFind:'findView',tabLists:'listsView',tabLook:'lookView',tabFuel:'fuelView',tabAdmin:'adminView'};
-function showView(v){Object.entries(VIEWS).forEach(([t,s])=>{$(s).hidden=s!==v;$(t).className=s===v?'on':''});$('accountView').hidden=v!=='accountView';
+const PAGES=['accountView','subView','plansView','userView'];
+const TITLES={findView:'Find New Carriers',listsView:'My Lists',lookView:'Look up a Carrier',fuelView:'Fuel Prices',adminView:'Usage',accountView:'Account settings',subView:'Subscription details',plansView:'Subscription plans',userView:'User details'};
+const MEMBERS_ONLY={findView:'Sign in to search new carrier authorities (leads). It is free: 5 lead searches a day and unlimited look ups.',listsView:'Sign in to save call lists and continue where you left off.',accountView:'',subView:'Sign in to see your subscription.',userView:''};
+function showView(v){
+  if(!me&&v in MEMBERS_ONLY){PENDING_VIEW=v;showAuth(MEMBERS_ONLY[v]||'Sign in to open your account.');return}
+  Object.entries(VIEWS).forEach(([t,s])=>{$(s).hidden=s!==v;$(t).className=s===v?'on':''});PAGES.forEach(x=>$(x).hidden=x!==v);
+  $('whoMenu').hidden=true;$('subBanner').classList.toggle('offpage',v==='subView');
+  $('ptitle').textContent=TITLES[v]||'Leads Hunter';$('crumb').textContent='Workspace / '+(TITLES[v]||'');document.title=(TITLES[v]||'')+' | Zulu Logistics Leads Hunter';
+  if(me&&!PAGES.includes(v)){try{localStorage.setItem('lhView',v)}catch(e){}}
   if(v==='listsView'){$('listView').hidden=true;$('listsHome').hidden=false;renderCards()}
   if(v==='adminView') loadUsage();
-  if(v==='fuelView') loadFuel();}
+  if(v==='fuelView') loadFuel();
+  if(v==='subView') loadSub().then(()=>renderSubView());
+  if(v==='plansView') renderPlans($('plansPage'),{});
+  if(v==='userView') renderUser();
+  if(v==='accountView'){paintTpl();gStatus(true)}
+  window.scrollTo(0,0);}
 Object.entries(VIEWS).forEach(([t,s])=>$(t).onclick=()=>showView(s));
 
 // ---- saved lists (IndexedDB, this browser) ----
@@ -1625,11 +1943,16 @@ function paintUser(u){const md=u.user_metadata||{};const nm=md.full_name||u.emai
   $('whoName').textContent=nm;$('whoMail').textContent=u.email;$('lOwner').textContent=nm;
   const face=av?`<img src="${esc(av)}" alt="">`:esc(ini(nm));$('whoAv').innerHTML=face;$('acAv').innerHTML=face;$('acRm').hidden=!av;
   $('acName').value=nm;$('whoBtn').title=`${nm} · My Account`;$('acEmail').textContent=u.email;
-  $('acType').textContent=isAdmin?'Admin':'Free';$('acSince').textContent=new Date(u.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  $('acType').textContent=(isAdmin?'Admin · ':'')+(SUB?SUB.plan_name+' plan':'Free');
+  $('wmName').textContent=nm;$('wmMail').textContent=u.email;$('acSince').textContent=new Date(u.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
   $('acLast').textContent=u.last_sign_in_at?when(new Date(u.last_sign_in_at).getTime()):'—';
 }
 const amsg=(id,t,ok)=>{$(id).textContent=t;$(id).className='acmsg '+(ok?'ok':'err')};
-$('whoBtn').onclick=()=>{showView('accountView');paintTpl();gStatus(true)};
+$('whoBtn').onclick=e=>{e.stopPropagation();const m=$('whoMenu');m.hidden=!m.hidden;if(!m.hidden)m.querySelector('button').focus()};
+$('whoMenu').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)showView(b.dataset.go)});
+$('wmOut').onclick=async()=>{$('whoMenu').hidden=true;await sb.auth.signOut();toast('Signed out')};
+document.addEventListener('click',e=>{if(!$('whoMenu').hidden&&!e.target.closest('#who'))$('whoMenu').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;$('whoMenu').hidden=true;if(!$('auth').hidden)$('auth').hidden=true;if(!$('plansOvl').hidden)closePlans()});
 $('acNameSave').onclick=async()=>{const n=$('acName').value.trim();if(!n)return toast('Type your name first');
   if(!await ensureSession())return;const {data,error}=await sb.auth.updateUser({data:{full_name:n}});if(error)return toast(friendly(error));me=data.user;paintUser(me);toast('Name saved')};
 $('acPwSave').onclick=async()=>{const a=$('acPw1').value,b=$('acPw2').value;
@@ -1664,7 +1987,8 @@ function fstats(series){const L=series[series.length-1],P=series[series.length-2
 const fchg=v=>v==null?'<span class="muted">—</span>':`<span class="${v<0?'dn':'up'}">${v<0?'▼':'▲'} $${Math.abs(v).toFixed(3)}</span>`;
 async function loadFuel(){
   if(FUEL&&Date.now()-fuelAt<30*60000)return renderFuel();
-  try{const {data,error}=await sb.functions.invoke('fuel',{method:'GET'});
+  try{let data,error;
+    if(me)({data,error}=await sb.functions.invoke('fuel',{method:'GET'}));else data=await api('fuel');
     if(error||!data||data.error)throw new Error((data&&data.error)||(error&&error.message)||'No data');
     FUEL=data;fuelAt=Date.now();renderFuel();}
   catch(e){$('fWeek').textContent='Not available';$('fBody').innerHTML=`<div class="panel fwait">Could not load diesel prices right now. Please try again in a few minutes.<br><span style="font-size:12px">${esc(e.message)}</span></div>`}}
@@ -1674,7 +1998,7 @@ function renderFuel(){const A=FUEL.areas,us=A.NUS,S={};Object.keys(A).forEach(k=
   $('fWeek').innerHTML=`Week of <b>${fdate(FUEL.week)}</b>`;
   const tr=us.series.slice(-12).map(x=>x.value),mn=Math.min(...tr)-.05,mx=Math.max(...tr)+.05;
   const pts=tr.map((v,i)=>`${(i/Math.max(1,tr.length-1)*296+2).toFixed(1)},${(66-(v-mn)/(mx-mn)*62).toFixed(1)}`).join(' ');
-  $('fBody').innerHTML=`<div class="ftop">
+  $('fBody').innerHTML=fxHTML()+`<div class="ftop">
     <div class="panel fus"><span class="flbl">U.S. average</span><div class="fbig">$<b>${S.NUS.p.toFixed(3)}</b><small>/gal</small></div>
       <div class="fchg">${fchg(S.NUS.wk)} vs last week &nbsp;·&nbsp; ${fchg(S.NUS.yr)} vs last year</div>
       <svg id="spark" viewBox="0 0 300 70" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="2.5" vector-effect="non-scaling-stroke"/><polygon points="2,70 ${pts} 298,70" fill="var(--accent)" opacity=".1"/></svg>
@@ -1688,7 +2012,7 @@ function renderFuel(){const A=FUEL.areas,us=A.NUS,S={};Object.keys(A).forEach(k=
     <div class="panel freg"><div class="panel-head"><div><h2>By region</h2><p>This week vs last week and last year</p></div></div>
       <table class="rtbl"><thead><tr><th>Region</th><th class="num">Price</th><th class="num">Week</th><th class="num">Year</th></tr></thead><tbody id="regBody">${regs.sort((a,b)=>S[a].p-S[b].p).map(k=>`<tr data-r="${k}"><td><span class="dot" style="background:${col(S[k].p)}"></span>${esc(A[k].name)}</td><td class="num"><b>$${S[k].p.toFixed(3)}</b></td><td class="num">${fchg(S[k].wk)}</td><td class="num">${fchg(S[k].yr)}</td></tr>`).join('')}</tbody></table></div>
   </div>
-  <p class="fsrc">Source: U.S. Energy Information Administration (EIA), weekly retail on-highway diesel prices. EIA publishes diesel for regions and California, not for each state, so every state shows the average of its region.${FUEL.checked?` Last checked ${esc(when(new Date(FUEL.checked).getTime()))}.`:''}</p>`;
+  <p class="fsrc">Source: U.S. Energy Information Administration (EIA), weekly retail on-highway diesel prices. City search uses GeoNames (CC BY 4.0) to find each city's state. EIA publishes diesel for regions and California, not for each state, so every state shows the average of its region.${FUEL.checked?` Last checked ${esc(when(new Date(FUEL.checked).getTime()))}.`:''}</p>`;
   const pick=s=>{fuelPick=s;$('stSel').value=s;const k=FST2R[s],st=S[k];if(!st)return;
     document.querySelectorAll('#tiles .tile').forEach(t=>t.classList.toggle('sel',t.dataset.s===s));
     document.querySelectorAll('#regBody tr').forEach(t=>t.classList.toggle('sel',t.dataset.r===k));
@@ -1699,7 +2023,74 @@ function renderFuel(){const A=FUEL.areas,us=A.NUS,S={};Object.keys(A).forEach(k=
   $('stSel').onchange=e=>pick(e.target.value);
   $('tiles').onclick=e=>{const t=e.target.closest('.tile');if(t)pick(t.dataset.s)};
   $('regBody').onclick=e=>{const t=e.target.closest('tr');if(t)pick(FREG[t.dataset.r].split(' ')[0])};
-  pick(fuelPick);}
+  pick(fuelPick);fxWire();}
+// ---- fuel: "Diesel by region" cards (reference design), week picker and a search for any state, city or region ----
+const FX_AREAS=[['R10','East Coast'],['R1X','New England'],['R1Y','Central Atlantic'],['R1Z','Lower Atlantic'],['R20','Midwest'],['R30','Gulf Coast'],['R40','Rocky Mountain'],['R50','West Coast'],['SCA','California']];
+// US cities with 25,000+ people, grouped by state (GeoNames, CC BY 4.0), used to find a city's state
+const CITY_PACK='AK:Anchorage,Juneau,Fairbanks;AL:Birmingham,Montgomery,Mobile,Huntsville,Tuscaloosa,Hoover,Dothan,Auburn,Decatur,Madison,Florence,Phenix City,Gadsden,East Florence,Prattville,Vestavia Hills,Alabaster,Opelika,Enterprise,Bessemer,Homewood;AR:Little Rock,Fort Smith,Fayetteville,Springdale,Jonesboro,North Little Rock,Conway,Rogers,Pine Bluff,Bentonville,Hot Springs,Hot Springs National Park,Benton,Sherwood,Texarkana,Russellville,Jacksonville,Bella Vista,Paragould,Cabot,West Memphis;AZ:Phoenix,Tucson,Mesa,Chandler,Gilbert,Glendale,Scottsdale,Maryvale,Tempe,Peoria,Deer Valley,Tempe Junction,Surprise,Alhambra,Yuma,Ahwatukee Foothills,San Tan Valley,Avondale,Goodyear,Flagstaff,Casas Adobes,Central City,Encanto,Lake Havasu City,Casa Grande,Buckeye,Catalina Foothills,Maricopa,Oro Valley,Sierra Vista,Prescott Valley,Prescott,Marana,Bullhead City,Apache Junction,Sun City,Queen Creek,El Mirage,San Luis,Florence,Kingman,Drexel Heights,Fortuna Foothills,Sahuarita;CA:Los Angeles,San Diego,San Jose,San Francisco,Fresno,Sacramento,Long Beach,Oakland,Bakersfield,Anaheim,Santa Ana,Riverside,Stockton,Chula Vista,Irvine,Fremont,San Bernardino,Modesto,Fontana,Oxnard,Moreno Valley,Huntington Beach,Glendale,Santa Clarita,Oceanside,Garden Grove,Rancho Cucamonga,Santa Rosa,Ontario,Hollywood,Elk Grove,Corona,Lancaster,Palmdale,Hayward,Salinas,Pomona,Sunnyvale,Escondido,Torrance,Valencia,Pasadena,Orange,Fullerton,Van Nuys,Roseville,Visalia,Thousand Oaks,Concord,Simi Valley,East Los Angeles,Santa Clara,Koreatown,Victorville,Vallejo,Berkeley,El Monte,Downey,Carlsbad,Costa Mesa,Fairfield,Temecula,Inglewood,Antioch,Murrieta,Richmond,West Covina,Norwalk,Daly City,Burbank,Santa Maria,Universal City,Clovis,El Cajon,San Mateo,Rialto,Vista,Chinatown,Compton,Mission Viejo,Vacaville,Ventura,South Gate,Hesperia,Carson,Santa Monica,San Marcos,Boyle Heights,Arden-Arcade,Westminster,Santa Barbara,Redding,San Leandro,Chico,Hawthorne,Livermore,Indio,Whittier,Menifee,Newport Beach,Tracy,Citrus Heights,Chino,Alhambra,Redwood City,Hemet,Buena Park,Lake Forest,Merced,Lakewood,Tustin,Mountain View,Napa,Pleasanton,Alameda,Bellflower,San Pedro,Chino Hills,North Hollywood,Milpitas,Baldwin Park,Upland,Folsom,San Ramon,Manteca,Perris,Union City,Turlock,Apple Valley,Lynwood,Redlands,Rancho Cordova,Mira Mesa,Woodland Hills,Pittsburg,Walnut Creek,Northridge,Redondo Beach,Yorba Linda,Davis,Camarillo,South San Francisco,Yuba City,Palo Alto,Laguna Niguel,San Clemente,Lodi,Santa Cruz,Pico Rivera,Madera,Montebello,Florence-Graham,Encinitas,Tulare,La Habra,Lake Elsinore,Carmichael,Monterey Park,Castro Valley,Rocklin,National City,Canoga Park,Cupertino,Gardena,Petaluma,La Mesa,Rancho Penasquitos,Valley Glen,Huntington Park,San Rafael,Eastvale,Brentwood,Woodland,Arcadia,Santee,Dublin,South Whittier,Fountain Valley,North Hills,Diamond Bar,Porterville,Hanford,Novato,Paramount,Rosemead,Highland,Colton,Hacienda Heights,Cathedral City,Watsonville,Yucaipa,Gilroy,Delano,West Sacramento,Sherman Oaks,Placentia,Glendora,Palm Desert,Aliso Viejo,Poway,Cerritos,Azusa,La Mirada,Rancho Santa Margarita,Cypress,Rowland Heights,Covina,Ceres,Florin,Palm Springs,San Luis Obispo,Mission District,San Jacinto,Laguna,Lincoln,Antelope,Newark,Coachella,Encino,Danville,Lompoc,El Centro,Echo Park,Beaumont,San Bruno,Bell Gardens,Morgan Hill,La Jolla,Altadena,Rancho Palos Verdes,North Highlands,Rohnert Park,El Dorado Hills,Brea,West Hills,Chatsworth,Campbell,Venice,La Puente,La Quinta,San Gabriel,Calexico,Oakley,Culver City,Pacifica,Stanton,Montclair,Martinez,Monrovia,Hollister,Los Banos,San Juan Capistrano,Temple City,Claremont,West Hollywood,Bell,Moorpark,Willowbrook,Manhattan Beach,Wildomar,Beverly Hills,Pleasant Hill,San Dimas,Rubidoux,Dana Point,La Presa,Studio City,Orangevale,Foster City,Menlo Park,Lawndale,Adelanto,Foothill Farms,Seaside,Silver Lake,Oildale,La Verne,Westmont,Laguna Hills,Saratoga,Banning,Goleta,Fair Oaks,Los Gatos,Los Altos,Santa Paula,Fallbrook,Burlingame,San Pablo,Walnut,San Carlos,Atascadero,East Palo Alto,Atwater,Orcutt,Ridgecrest,Monterey,Desert Hot Springs,Spring Valley,Benicia,Suisun,Maywood,Windsor,Imperial Beach,Belmont,Paso Robles,Eureka,Lemon Grove,Tujunga,Paradise,Norco,Wasco,South Pasadena,Twentynine Palms,Brawley,Lafayette,Lemoore,Reedley,West Whittier-Los Nietos,Hercules,Galt,Soledad;CO:Denver,Colorado Springs,Aurora,Fort Collins,Lakewood,Thornton,Arvada,Westminster,Centennial,Pueblo,Boulder,Greeley,Highlands Ranch,Longmont,Loveland,Broomfield,Grand Junction,Castle Rock,Commerce City,Parker,Littleton,Southglenn,Northglenn,Brighton,Englewood,Security-Widefield,Ken Caryl,Wheat Ridge,Pueblo West,Fountain,Lafayette,Castlewood;CT:Bridgeport,New Haven,Stamford,Hartford,North Stamford,Waterbury,Norwalk,Danbury,East Norwalk,New Britain,West Hartford,Bristol,Meriden,Hamden,Fairfield,West Haven,Milford,Stratford,City of Milford (balance),East Hartford,Middletown,Enfield,Shelton,Norwich,Trumbull,West Torrington,Torrington,Glastonbury,Naugatuck,Manchester,Newington,Cheshire,Branford,East Haven,Windsor,New London,Wethersfield,Mansfield City,Westport,Farmington;DC:Washington D.C.;DE:Wilmington,Dover,Newark;FL:Jacksonville,Miami,Tampa,Orlando,St. Petersburg,Hialeah,Tallahassee,Fort Lauderdale,Cape Coral,Pembroke Pines,Port Saint Lucie,Hollywood,Miramar,Gainesville,Coral Springs,Miami Gardens,Clearwater,Palm Bay,Pompano Beach,West Palm Beach,Lakeland,Brandon,Davie,Spring Hill,Boca Raton,Plantation,Miami Beach,Deltona,Lehigh Acres,Sunrise,Palm Coast,Largo,Melbourne,Deerfield Beach,Town \'n\' Country,Alafaya,Kendall,Fort Myers,Boynton Beach,Lauderhill,Riverview,Weston,Kissimmee,Homestead,Delray Beach,Daytona Beach,Tamarac,Carol City,Jupiter,Wellington,North Miami,North Port,West Hollywood,Pine Hills,Port Orange,Fountainebleau,Coconut Creek,Ocala,Sanford,Palm Harbor,Margate,Kendale Lakes,Doral,Tamiami,Sarasota,Bradenton,Port Charlotte,Allapattah,East Pensacola Heights,Pensacola,Poinciana,Palm Beach Gardens,Bonita Springs,Pinellas Park,The Villages,Coral Gables,The Hammocks,Flagami,Apopka,Country Club,Titusville,Cutler Bay,Fort Pierce,Oakland Park,Wesley Chapel,North Miami Beach,North Lauderdale,Ocoee,Altamonte Springs,University,Ormond Beach,Carrollwood Village,Winter Garden,St. Johns,Hallandale Beach,North Fort Myers,The Acreage,Oviedo,Panama City,Winter Haven,Aventura,Royal Palm Beach,Lake Worth,Plant City,Dunedin,Kendall West,South Miami Heights,Valrico,Ponte Vedra Beach,Cooper City,Egypt Lake-Leto,Saint Cloud,Lauderdale Lakes,Winter Springs,Merritt Island,West Little River,Riviera Beach,Carrollwood,Golden Glades,Greenacres City,Clermont,Land O\' Lakes,Richmond West,Dania Beach,Navarre,Miami Lakes,East Lake,Lakeside,Estero,DeLand,Parkland,Winter Park,Westchester,Fruit Cove,Ferry Pass,Lake Magdalene,Fleming Island,Casselberry,University Park,Cutler Ridge,Cantonment,Four Corners,Buenaventura Lakes,Key West,Temple Terrace,Meadow Woods;GA:Atlanta,Columbus,Savannah,Athens,Sandy Springs,Roswell,Macon,Johns Creek,Albany,Warner Robins,Alpharetta,Marietta,Smyrna,Valdosta,Brookhaven,Stonecrest,Dunwoody,Augusta,Peachtree Corners,North Atlanta,Gainesville,Milton,Newnan,Mableton,Rome,Martinez,East Point,Peachtree City,Dalton,Kennesaw,Hinesville,Redan,Douglasville,Statesboro,Lawrenceville,Woodstock,LaGrange,Duluth,Evans,Chamblee,Stockbridge,Tucker,Carrollton,Canton;HI:Honolulu,East Honolulu,Pearl City,Hilo,Kailua,Waipahu,Kaneohe,Mililani Town,Kahului;IA:Des Moines,Cedar Rapids,Davenport,Sioux City,Iowa City,Waterloo,Ames,West Des Moines,Council Bluffs,Dubuque,Ankeny,Urbandale,Cedar Falls,Marion,Bettendorf,Marshalltown,Mason City,Clinton,Burlington;ID:Boise,Meridian,Nampa,Idaho Falls,Pocatello,Caldwell,Coeur d\'Alene,Twin Falls,Lewiston,Lewiston Orchards,Post Falls,Rexburg,Moscow;IL:Chicago,Aurora,Rockford,Joliet,Naperville,Springfield,Peoria,North Peoria,Elgin,Waukegan,West Town,Champaign,Near North Side,Cicero,Belmont Cragin,Bloomington,Arlington Heights,Evanston,Schaumburg,Bolingbrook,South Lawndale,Logan Square,Decatur,West Ridge,Palatine,Lincoln Park,Portage Park,Skokie,Des Plaines,Orland Park,Tinley Park,Oak Lawn,Irving Park,Berwyn,Chicago Lawn,Uptown,Edgewater,Mount Prospect,Rogers Park,Normal,Wheaton,Oak Park,Hoffman Estates,Albany Park,South Shore,Downers Grove,Glenview,Elmhurst,Auburn Gresham,Brighton Park,Lombard,DeKalb,Ashburn,Moline,Plainfield,Urbana,Belleville,Bartlett,Buffalo Grove,Gage Park,New City,Quincy,Lincoln Square,Streamwood,Crystal Lake,Carol Stream,Avondale,Romeoville,Rock Island,Carpentersville,Hanover Park,Wheeling,Park Ridge,Addison,Calumet City,North Lawndale,North Center,Lower West Side,Glendale Heights,Oswego,Bridgeport,Northbrook,Chicago Loop,Woodridge,Elk Grove Village,Pekin,Saint Charles,West Lawn,Greater Grand Crossing,West Englewood,Danville,Mundelein,Chatham,Galesburg,Gurnee,Algonquin,Chicago Heights,Niles,Highland Park,North Chicago,Upper Alton,Burbank,Granite City,Lake in the Hills,O\'Fallon,Lansing,Glen Ellyn,South Chicago,Oak Forest,Round Lake Beach,West Chicago,Wilmette,East Saint Louis,Alton,Hyde Park,Kankakee,McHenry,Batavia,Carbondale,Vernon Hills,Englewood,Huntley,New Lenox,Melrose Park,Harvey,Woodstock,Lockport,Belvidere;IN:Indianapolis,Fort Wayne,Evansville,South Bend,Carmel,Bloomington,Hammond,Gary,Fishers,Lafayette,Muncie,Terre Haute,Noblesville,Kokomo,Greenwood,Anderson,Elkhart,Mishawaka,Lawrence,Jeffersonville,Columbus,West Lafayette,Portage,Westfield,New Albany,Richmond,Merrillville,Goshen,Valparaiso,Michigan City,Plainfield,Granger,Marion,Crown Point,Schererville,East Chicago,Hobart,Zionsville;KS:Wichita,Overland Park,Kansas City,Olathe,Topeka,Lawrence,Shawnee,Manhattan,Lenexa,Salina,Hutchinson,Leavenworth,Leawood,Dodge City,Garden City;KY:Lexington-Fayette,Ironville,Meads,Louisville,Lexington,Bowling Green,Owensboro,Covington,Richmond,Georgetown,Florence,Hopkinsville,Nicholasville,Elizabethtown,Henderson,Frankfort,Jeffersontown,Independence,Pleasure Ridge Park;LA:New Orleans,Baton Rouge,Shreveport,Metairie Terrace,Metairie,Lafayette,Lake Charles,Bossier City,Kenner,Monroe,Alexandria,Houma,Marrero,New Iberia,Laplace,Central,Slidell,Prairieville;MA:Boston,South Boston,Worcester,Springfield,Lowell,Cambridge,Brockton,New Bedford,Quincy,Lynn,Newton,Fall River,Somerville,Lawrence,Framingham,Framingham Center,Waltham,Haverhill,Malden,Brookline,Medford,Taunton,Chicopee,North Chicopee,Weymouth,Revere,Peabody,South Peabody,Barnstable,Methuen,Everett,Attleboro,Pittsfield,Salem,Arlington,Westfield,Leominster,Beverly,Holyoke,Fitchburg,Beverly Cove,Billerica,Amherst,Marlborough,Woburn,Chelsea,Jamaica Plain,Braintree,Chelmsford,Shrewsbury,Natick,Randolph,Watertown,Lexington,Franklin,Gloucester,Tewksbury,Needham,Dracut,Agawam,Norwood,Northampton,North Andover,Melrose,Wellesley,West Springfield,Milton,Stoughton,Saugus,Danvers,Yarmouth,Milford;MD:Baltimore,Columbia,Germantown,Silver Spring,Frederick,Waldorf,Glen Burnie,Gaithersburg,Rockville,Ellicott City,Dundalk,Bethesda,Bowie,Towson,South Bel Air,Aspen Hill,Wheaton,Bel Air South,Potomac,Severn,North Bethesda,Catonsville,Hagerstown,Annapolis,Essex,Hanover,Woodlawn,Severna Park,Odenton,Saint Charles,Clinton,Oxon Hill-Glassmanor,North Bel Air,Olney,Suitland-Silver Hill,Chillum,St. Charles,Salisbury,Randallstown,College Park,Montgomery Village,Pikesville,Parkville,Owings Mills,Bel Air North,Eldersburg,Carney,South Gate,Milford Mill,West Elkridge,Perry Hall,Crofton,Laurel,South Laurel,Reisterstown,Suitland,Edgewood,Lochearn,Middle River;ME:Portland,Lewiston,Bangor,West Scarborough,South Portland;MI:Detroit,Grand Rapids,Warren,Sterling Heights,Ann Arbor,Lansing,Clinton Township,Flint,Dearborn,Livonia,Canton,Troy,Westland,Farmington Hills,Kalamazoo,Waterford,Wyoming,Shelby,Rochester Hills,Southfield,West Bloomfield Township,Taylor,Pontiac,Saint Clair Shores,Royal Oak,Novi,Dearborn Heights,Battle Creek,Kentwood,Redford,Saginaw,East Lansing,Portage,Roseville,Midland,Muskegon,Lincoln Park,Bay City,Holland,Jackson,Eastpointe,Madison Heights,Oak Park,Port Huron,Southgate,Burton,Allen Park,Garden City,Mount Pleasant,Forest Hills,Wyandotte;MN:Minneapolis,Saint Paul,Rochester,Bloomington,Duluth,Brooklyn Park,Plymouth,Maple Grove,Woodbury,Eagan,Saint Cloud,Eden Prairie,West Coon Rapids,Coon Rapids,Blaine,Burnsville,Lakeville,Minnetonka,Apple Valley,Edina,Minnetonka Mills,Saint Louis Park,Moorhead,Mankato,Maplewood,Shakopee,Richfield,Cottage Grove,Roseville,Inver Grove Heights,Andover,Brooklyn Center,Savage,Oakdale,Fridley,Winona,Shoreview,Ramsey,Owatonna,Chanhassen,Prior Lake,White Bear Lake,Chaska;MO:Kansas City,St. Louis,Springfield,Columbia,Independence,East Independence,Lee\'s Summit,O\'Fallon,Saint Joseph,Saint Charles,Blue Springs,Saint Peters,Florissant,Joplin,Chesterfield,Jefferson City,Cape Girardeau,Oakville,Wildwood,Wentzville,University City,Ballwin,Liberty,Raytown,Mehlville,Kirkwood,Maryland Heights,Gladstone,Hazelwood,Grandview;MS:Jackson,Gulfport,West Gulfport,Southaven,Hattiesburg,Biloxi,Meridian,Olive Branch,Tupelo,Greenville,Horn Lake,Pearl,Madison,Starkville,Clinton;MT:Billings,Missoula,Great Falls,Bozeman,Butte,Helena;NC:Charlotte,Raleigh,West Raleigh,Greensboro,Durham,Winston-Salem,Fayetteville,Cary,Wilmington,High Point,Greenville,Asheville,Concord,Gastonia,Jacksonville,Chapel Hill,Rocky Mount,Huntersville,Burlington,Wilson,Kannapolis,Apex,Hickory,Wake Forest,Indian Trail,Mooresville,Goldsboro,Monroe,Salisbury,Holly Springs,Matthews,New Bern,Fort Bragg,Sanford,Cornelius,Garner,Thomasville,Statesville,Asheboro,Mint Hill;ND:Fargo,Bismarck,Grand Forks,Minot,West Fargo,Williston;NE:Omaha,Lincoln,Bellevue,Grand Island,Kearney,Fremont;NH:Manchester,Nashua,Concord,East Concord,Derry Village,Dover,Rochester,Salem,Merrimack;NJ:Newark,Jersey City,Paterson,Elizabeth,Edison,Toms River,Clifton,Trenton,Camden,Passaic,Cherry Hill,Union City,Bayonne,East Orange,North Bergen,Irvington,Vineland,South Vineland,Wayne,New Brunswick,Union,Piscataway,Jackson,Lakewood,Hoboken,West New York,Perth Amboy,Plainfield,Parsippany,Bloomfield,East Brunswick,West Orange,Sayreville,Hackensack,Bridgewater,Sicklerville,Sayreville Junction,Kearny,Linden,Mount Laurel,Marlboro,Teaneck,Montclair,Atlantic City,Belleville,Fort Lee,Ewing,Pennsauken,Orange,Fair Lawn,Garfield,Willingboro,Long Branch,Westfield,Princeton,Rahway,Voorhees,Englewood,Millville,Livingston,Bergenfield,Nutley,Paramus,West Milford,Mercerville-Hamilton Square,Randolph,Ridgewood,Bridgeton,Maplewood;NM:Albuquerque,Las Cruces,Rio Rancho,Enchanted Hills,Santa Fe,Roswell,Farmington,South Valley,Clovis,Hobbs,Alamogordo,Carlsbad;NV:Las Vegas,Henderson,Reno,North Las Vegas,Paradise,Sunrise Manor,Spring Valley,Enterprise,Sparks,Carson City,Whitney,Pahrump,Winchester;NY:New York City,Brooklyn,Queens,Manhattan,The Bronx,Staten Island,Buffalo,Jamaica,Rochester,Yonkers,East Flatbush,East New York,Washington Heights,Astoria,Borough Park,Syracuse,Sunset Park,Sheepshead Bay,Amherst,Harlem,East Harlem,Elmhurst,Bushwick,Gravesend,Corona,Richmond Hill,Albany,Fordham,West Albany,Flatbush,Chinatown,Canarsie,Greenburgh,New Rochelle,Cheektowaga,Kings Bridge,Brownsville,Ridgewood,Mount Vernon,Forest Hills,Jackson Heights,Bayside,Parkchester,Schenectady,Park Slope,Flatlands,East Village,Utica,Financial District,Brentwood,Bensonhurst,Coney Island,White Plains,Morningside Heights,Hempstead,Cypress Hills,Ozone Park,Briarwood,Wakefield,Queens Village,Levittown,Irondequoit,Mott Haven,Troy,Sunnyside,Niagara Falls,Maspeth,Binghamton,Hell\'s Kitchen,West Seneca,Rego Park,Freeport,West Babylon,Woodside,Hicksville,Morris Heights,Far Rockaway,Kensington,Coram,East Meadow,Valley Stream,Kew Gardens Hills,Whitestone,Brighton,Woodhaven,Commack,Greenpoint,Central Islip,Dyker Heights,Glendale,Throgs Neck,New City,Long Beach,Elmont,Bath Beach,Huntington Station,Williamsburg,Spring Valley,Rome,Oceanside,Centereach,Brighton Beach,Ithaca,North Tonawanda,Springfield Gardens,Poughkeepsie,Jamestown,Port Chester,Middle Village,Franklin Square,Fort Hamilton,Fresh Meadows,Harrison,West Islip,Newburgh,Elmira,Gramercy Park,University Heights,Shirley,Middletown,Saratoga Springs,Deer Park,Queensbury,Glen Cove,College Point,Lindenhurst,Hunts Point,Holbrook,Auburn,Dix Hills,Watertown,Smithtown,Bay Shore,Plainview,Howard Beach,Rosedale,Long Island City,Ossining;OH:Columbus,Cleveland,Cincinnati,Toledo,Akron,Dayton,Parma,Canton,Youngstown,Lorain,Hamilton,Springfield,Kettering,Elyria,Lakewood,Cuyahoga Falls,Middletown,Newark,Euclid,Mentor,Mansfield,Beavercreek,Dublin,Cleveland Heights,Strongsville,Fairfield,Findlay,Warren,Lancaster,Grove City,Westerville,Huber Heights,Delaware,Lima,Reynoldsburg,Marion,Boardman,Upper Arlington,Stow,Brunswick,Gahanna,Collinwood,Hilliard,Fairborn,Mason,North Ridgeville,Westlake,Massillon,North Olmsted,Bowling Green,North Royalton,Kent,Austintown,Garfield Heights,Shaker Heights,Wooster,Medina,Barberton,Xenia,Green,Troy,Zanesville,Sandusky,Athens;OK:Oklahoma City,Tulsa,Norman,Broken Arrow,Lawton,Edmond,Moore,Midwest City,Enid,Stillwater,Muskogee,Bartlesville,Owasso,Shawnee,Yukon,Ardmore;OR:Portland,Salem,Eugene,Gresham,Hillsboro,Beaverton,Bend,Medford,Springfield,Corvallis,Albany,Tigard,Aloha,Lake Oswego,Keizer,Grants Pass,Oregon City,McMinnville,Redmond,Tualatin,West Linn,Woodburn;PA:Philadelphia,Pittsburgh,Allentown,Erie,Reading,Scranton,Bethlehem,Lancaster,Center City,Levittown,Wharton,Whitman,Harrisburg,Altoona,Penn Hills,York,State College,Wilkes-Barre,Norristown,Chester,Mount Lebanon,Bethel Park,Wayne,Radnor,Williamsport,Monroeville,Cranberry Township,Drexel Hill,Plum,Back Mountain,Easton,Pennsport,Lebanon;RI:Providence,Warwick,Cranston,Pawtucket,East Providence,Woonsocket,Coventry,Cumberland,North Providence,South Kingstown,West Warwick,Johnston,North Kingstown;SC:Columbia,Charleston,North Charleston,Mount Pleasant,Rock Hill,Greenville,Summerville,Sumter,Goose Creek,Hilton Head Island,Florence,Spartanburg,Hilton Head,Myrtle Beach,Aiken,Greer,Anderson,Mauldin;SD:Sioux Falls,Rapid City,Aberdeen;TN:Memphis,New South Memphis,Nashville,Knoxville,Chattanooga,East Chattanooga,Clarksville,Murfreesboro,Franklin,Jackson,Johnson City,Bartlett,Hendersonville,Kingsport,Collierville,Smyrna,Cleveland,Brentwood,Germantown,Columbia,Spring Hill,La Vergne,Gallatin,Cookeville,Mount Juliet,Brentwood Estates,Lebanon,Morristown,Oak Ridge,Maryville,Bristol;TX:Houston,San Antonio,Dallas,Austin,Fort Worth,El Paso,Arlington,Corpus Christi,Plano,Laredo,Lubbock,Garland,Irving,Amarillo,Grand Prairie,Brownsville,McKinney,Frisco,Pasadena,Mesquite,Killeen,McAllen,Carrollton,Midland,Waco,Denton,Abilene,Odessa,Beaumont,Round Rock,Richardson,Pearland,College Station,Wichita Falls,Lewisville,Tyler,San Angelo,Alief,League City,Allen,The Woodlands,Sugar Land,Edinburg,Mission,Longview,Bryan,Pharr,Baytown,Missouri City,Temple,Flower Mound,New Braunfels,North Richland Hills,Conroe,Victoria,Cedar Park,Atascocita,Harlingen,Mansfield,Georgetown,San Marcos,Rowlett,Pflugerville,Port Arthur,Spring,Euless,DeSoto,Grapevine,Galveston,Bedford,Cedar Hill,Texas City,Wylie,Cypress,Keller,Haltom City,Burleson,Rockwall,The Colony,Coppell,Huntsville,Sherman,Duncanville,Weslaco,Hurst,Lancaster,Friendswood,Little Elm,Channelview,Schertz,Leander,Texarkana,San Juan,Mission Bend,Lufkin,Del Rio,Kyle,Rosenberg,La Porte,Nacogdoches,Deer Park,Waxahachie,Socorro,Copperas Cove,Farmers Branch,Cleburne,Southlake,Fort Hood,Harker Heights,Big Spring,Eagle Pass,Weatherford,Socorro Mission Number 1 Colonia,Seguin,Lake Jackson,Cibolo,Greenville,Kingsville,Alvin,Colleyville,Balch Springs;UT:Salt Lake City,West Valley City,Provo,West Jordan,Orem,Sandy Hills,Sandy,Ogden,Layton,Saint George,South Jordan,Millcreek,Taylorsville,Lehi,Logan,Murray,Draper,Bountiful,Riverton,Pleasant Grove,Roy,Spanish Fork,South Jordan Heights,Kearns,Cottonwood Heights,Tooele,Midvale,Springville,Holladay,Herriman,Clearfield,Kaysville,Cedar City,American Fork,Syracuse,Eagle Mountain,Magna,Saratoga Springs;VA:Virginia Beach,Norfolk,Chesapeake,Richmond,Arlington,Newport News,Alexandria,East Hampton,Hampton,Roanoke,Portsmouth Heights,Portsmouth,Suffolk,South Suffolk,Lynchburg,Centreville,Dale City,West Lynchburg,Reston,Harrisonburg,Leesburg,McLean,Charlottesville,Tuckahoe,Blacksburg,Ashburn,Danville,Manassas,Lake Ridge,Burke,Annandale,Mechanicsville,Linton Hall,Oakton,Oak Hill,Petersburg,Springfield,West Falls Church,Fredericksburg,Sterling,Winchester,Salem;VT:Burlington;WA:Seattle,Spokane,Tacoma,Vancouver,Bellevue,Kent,Everett,Renton,Federal Way,Spokane Valley,Yakima,Kirkland,Bellingham,Kennewick,Auburn,Pasco,Marysville,Redmond,Lakewood,Shoreline,Richland,South Hill,Sammamish,Burien,Olympia,Lacey,City of Sammamish,Bothell,Edmonds,Puyallup,Bremerton,Lynnwood,Longview,Issaquah,Parkland,Mount Vernon,West Lake Sammamish,Wenatchee,University Place,Pullman,Walla Walla,Des Moines,Lake Stevens,East Hill-Meridian,SeaTac,Spanaway,North Creek,Opportunity,Maple Valley,Mercer Island;WI:Milwaukee,Madison,Green Bay,Kenosha,Racine,Appleton,Waukesha,Eau Claire,Oshkosh,Janesville,West Allis,La Crosse,North La Crosse,Sheboygan,Wauwatosa,Fond du Lac,New Berlin,Wausau,Brookfield,Greenfield,Beloit,Franklin,Menomonee Falls,Oak Creek,Manitowoc,Sun Prairie,West Bend,Fitchburg,Stevens Point,Superior,Mount Pleasant,Neenah;WV:Charleston,Huntington,Parkersburg,Morgantown,Wheeling;WY:Cheyenne,Casper,Gillette,Laramie';
+let CITY=null;function cityIdx(){if(CITY)return CITY;CITY=new Map();CITY_PACK.split(';').forEach(g=>{const [st,l]=g.split(':');(l||'').split(',').forEach(c=>{const k=c.toLowerCase();if(!CITY.has(k))CITY.set(k,[]);CITY.get(k).push([c,st])})});return CITY}
+let FX_WEEK=null,FX_SEL=null,FX_LAST='';
+function fxAreas(){const A=FUEL.areas;return FX_AREAS.map(([k,n])=>A[k]?[k,n]:k==='R50'&&A.R5XCA?['R5XCA','West Coast (not CA)']:null).filter(Boolean)}
+function fxAt(k,wk){const s=FUEL.areas[k]&&FUEL.areas[k].series;if(!s)return null;const i=s.findIndex(x=>x.period===wk);if(i<0)return null;
+  const p=s[i].value,pw=i>0?s[i-1].value:null;const t=new Date(wk+'T12:00')-364*86400000;let y=null,b=1e15;s.forEach(x=>{const d=Math.abs(new Date(x.period+'T12:00')-t);if(d<b&&d<10*86400000){b=d;y=x}});
+  return {p,wk:pw==null?null:p-pw,yr:y?p-y.value:null}}
+function fxHTML(){const weeks=FUEL.areas.NUS.series.map(x=>x.period).slice(-12).reverse();if(!FX_WEEK||!weeks.includes(FX_WEEK))FX_WEEK=weeks[0];
+  const opts=[...Object.keys(FNAMES).map(s=>FNAMES[s]),...FX_AREAS.map(a=>a[1]),'U.S. average'].sort();
+  return `<div class="fx">
+  <div class="fxhead"><div class="fxic"><svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16M3 21h13M15 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3"/><path d="M7 7h5v4H7z"/></svg></div><span class="fxsep"></span>
+    <div><h2>Diesel by region</h2><p>On-highway diesel, $/gallon incl. taxes · week of <b id="fxWkTxt">${fdate(FX_WEEK)}</b></p></div>
+    <label class="fxwk" title="Choose a week"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h2M11 14h2M15 14h2M7 18h2M11 18h2"/></svg>
+      <select id="fxWk" aria-label="Week">${weeks.map((w,i)=>`<option value="${w}"${w===FX_WEEK?' selected':''}>${i===0?'Latest week':i===1?'1 week ago':i+' weeks ago'} · ${fdate(w)}</option>`).join('')}</select></label>
+  </div>
+  <form class="fxsearch" id="fxForm" autocomplete="off"><label class="pillin"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="fxQ" list="fxList" placeholder="Search a state, city or region, e.g. Texas, Dallas, TX or Midwest" aria-label="Search a state, city or region"></label>
+    <datalist id="fxList">${opts.map(o=>`<option value="${esc(o)}">`).join('')}</datalist>
+    <button class="lkgo" type="submit">Search</button></form>
+  <div id="fxRes"></div>
+  <div class="fxgrid" id="fxGrid"></div>
+</div>`}
+function fxPaint(){const wk=FX_WEEK,ar=fxAreas().map(([k,n])=>({k,n,s:fxAt(k,wk)})).filter(a=>a.s);
+  const ps=ar.map(a=>a.s.p),mx=Math.max(...ps),mn=Math.min(...ps);const order=[...ar].sort((a,b)=>b.s.p-a.s.p);
+  const top=order[0]&&order[0].k,second=order[1]&&order[1].k,low=order[order.length-1]&&order[order.length-1].k;
+  $('fxWkTxt').textContent=fdate(wk);
+  $('fxGrid').innerHTML=ar.map(a=>{const hot=a.k===top||a.k===second,w=mx>mn?30+65*(a.s.p-mn)/(mx-mn):80;
+    const badge=a.k===top?'<span class="fbadge">♛ Top price</span>':a.k===second?'<span class="fbadge">★ Highest</span>':a.k===low?'<span class="fbadge low">▼ Lowest</span>':'';
+    return `<button type="button" class="fxc${hot?' hot':''}${FX_SEL===a.k?' sel':''}" data-k="${a.k}" title="${esc(a.n)}: $${a.s.p.toFixed(3)} per gallon">${badge}<div class="fxt"><span class="pin"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg></span><span class="nm">${esc(a.n)}</span><span class="pr">$${a.s.p.toFixed(2)}</span></div>
+      <div class="bar"><i style="width:${w.toFixed(1)}%"></i></div><div class="chg">${fchg(a.s.wk)} vs prior week</div></button>`}).join('');
+  if(FX_LAST)fxFind(FX_LAST,true)}
+function fxLinks(out){out.querySelectorAll('[data-q]').forEach(a=>a.onclick=()=>{$('fxQ').value=a.dataset.q;fxFind(a.dataset.q)})}
+function fxFind(q,quiet){q=String(q||'').trim();FX_LAST=q;const out=$('fxRes');if(!q){out.innerHTML='';FX_SEL=null;return}
+  const wk=FX_WEEK,ql=q.toLowerCase().replace(/\s+/g,' ');let k=null,label='',sub='',st=null,alts=[];
+  const reg=FX_AREAS.find(a=>a[1].toLowerCase()===ql)||(/^(us|u\.s\.|usa|united states|u\.s\. average|national)$/.test(ql)?['NUS','U.S. average']:null);
+  const stCode=Object.keys(FNAMES).find(s=>s.toLowerCase()===ql||FNAMES[s].toLowerCase()===ql);
+  if(reg){k=reg[0];label=reg[1];if(k==='R50'&&!FUEL.areas.R50)k='R5XCA';if(k==='R10'&&!FUEL.areas.R10){out.innerHTML=`<div class="fxres miss">East Coast average is not in this week's saved data yet. Try New England, Central Atlantic or Lower Atlantic.</div>`;return}sub=k==='NUS'?'National average':'EIA region'}
+  else if(stCode){st=stCode;label=FNAMES[st];k=FST2R[st];sub=st==='CA'?'California has its own EIA average':`Uses the ${FUEL.areas[k]?FUEL.areas[k].name:''} region average`}
+  else{const m=q.match(/^(.+?)[,\s]+([A-Za-z]{2})$/),C=cityIdx();let name=ql,want=null;
+    if(m&&FNAMES[m[2].toUpperCase()]){name=m[1].toLowerCase().trim();want=m[2].toUpperCase()}
+    if(name==='new york')name='new york city';
+    const tries=[name,name.replace(/^st\.? /,'saint '),name.replace(/^saint /,'st. '),name.replace(/^st /,'st. ')];
+    let hits=[];for(const t of tries){if(C.get(t)){hits=C.get(t);break}}
+    if(want)hits=hits.filter(h=>h[1]===want);
+    if(!hits.length){const pre=[...C.keys()].filter(c=>c.startsWith(name.slice(0,Math.max(3,name.length-1)))).slice(0,6);
+      out.innerHTML=`<div class="fxres miss">No state, city or region called “${esc(q)}”. ${pre.length?'Did you mean: '+pre.map(c=>C.get(c).slice(0,2).map(h=>`<a data-q="${esc(h[0]+', '+h[1])}" style="cursor:pointer">${esc(h[0])}, ${h[1]}</a>`).join(' · ')).join(' · '):'Try a state (Texas), a city (Dallas, TX) or a region (Midwest). Small towns: search their state.'}</div>`;
+      fxLinks(out);FX_SEL=null;document.querySelectorAll('#fxGrid .fxc').forEach(c=>c.classList.remove('sel'));return}
+    st=hits[0][1];alts=hits.slice(1,6);label=`${hits[0][0]}, ${st}`;k=FST2R[st];sub=`City in ${FNAMES[st]} · ${st==='CA'?'California average':(FUEL.areas[k]?FUEL.areas[k].name:'')+' region average'}`}
+  const x=fxAt(k,wk),u=fxAt('NUS',wk);
+  if(!x){out.innerHTML=`<div class="fxres miss">No EIA price for ${esc(label)} in the week of ${fdate(wk)}.</div>`;return}
+  FX_SEL=k;const d=u?x.p-u.p:0;
+  out.innerHTML=`<div class="fxres"><div><div class="fxr-n">${esc(sub)}</div><div class="fxr-t">${esc(label)}</div></div><div class="fxr-p">$${x.p.toFixed(3)}<small>/gal</small></div>
+    <div class="fxr-x">Week of ${fdate(wk)} · ${fchg(x.wk)} vs prior week · ${fchg(x.yr)} vs a year before${k!=='NUS'&&u?`<br>$${Math.abs(d).toFixed(3)} ${d>=0?'above':'below'} the U.S. average ($${u.p.toFixed(3)})`:''}${alts.length?`<br>Other places with this name: ${alts.map(h=>`<a data-q="${esc(h[0]+', '+h[1])}" style="cursor:pointer">${esc(h[0])}, ${h[1]}</a>`).join(' · ')}`:''}</div></div>`;
+  fxLinks(out);
+  // the West Coast card stands for its region; states there map to "West Coast (not CA)"
+  const cardK=k==='R5XCA'&&!document.querySelector('#fxGrid .fxc[data-k="R5XCA"]')?'R50':k;
+  document.querySelectorAll('#fxGrid .fxc').forEach(c=>c.classList.toggle('sel',c.dataset.k===cardK));
+  if(st&&!quiet&&$('stSel')){$('stSel').value=st;$('stSel').dispatchEvent(new Event('change'))}}
+function fxWire(){fxPaint();
+  $('fxWk').onchange=e=>{FX_WEEK=e.target.value;fxPaint()};
+  $('fxForm').onsubmit=e=>{e.preventDefault();fxFind($('fxQ').value)};
+  $('fxQ').addEventListener('change',()=>{if($('fxQ').value)fxFind($('fxQ').value)});
+  $('fxGrid').onclick=e=>{const c=e.target.closest('.fxc');if(!c)return;const a=FX_AREAS.find(x=>x[0]===c.dataset.k)||[c.dataset.k,'West Coast'];$('fxQ').value=a[1];fxFind(a[1])};
+  if(FX_LAST)$('fxQ').value=FX_LAST}
 
 
 // ---- email a carrier from the user's own email account ----
@@ -1711,7 +2102,7 @@ const getTpl=()=>{const m=me&&me.user_metadata&&me.user_metadata.mail_tpl;if(m&&
 const tcase=s=>String(s||'').toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()).replace(/\b(Llc|Inc|Llp|Lp|Ltd|Usa|Dba|Pllc)\b/g,w=>w.toUpperCase());
 let MAILTO=null;
 function fill(t,v){return t.replace(/\{(company|owner|mc|dot|my_name|my_email)\}/g,(_,k)=>v[k]||'')}
-function openMail(b){if(!me)return;const nm=(me.user_metadata&&me.user_metadata.full_name)||me.email.split('@')[0];
+function openMail(b){if(!me){showAuth('Sign in to email carriers straight from your own Gmail.');return}const nm=(me.user_metadata&&me.user_metadata.full_name)||me.email.split('@')[0];
   const v={company:tcase(b.dataset.co)||'your company',owner:(tcase(b.dataset.ow).split(/\s+/)[0])||'there',mc:b.dataset.mc||('DOT '+b.dataset.dot),dot:b.dataset.dot,my_name:nm,my_email:me.email};
   MAILTO={to:b.dataset.to,v,btn:b};const t=getTpl();
   $('mTo').textContent=b.dataset.to;$('mSub').value=fill(t.sub,v);$('mBody').value=fill(t.body,v);$('mErr').textContent='';
@@ -1833,7 +2224,7 @@ document.querySelectorAll('#mailModal [data-close]').forEach(b=>b.onclick=()=>{s
 
 // ---- usage (admins) ----
 function bars(el,arr){const m=Math.max(1,...arr.map(x=>x.n));$(el).innerHTML=arr.map((x,i)=>`<div class="bcol${i===arr.length-1?' today':''}${(i%3===0||i===arr.length-1)&&i<arr.length-2||i===arr.length-1?'':' minor'}${x.n?'':' zero'}"><span class="bv">${x.n}</span><i style="height:${Math.max(3,x.n/m*100)}%"></i><span class="bl">${i===arr.length-1?'Today':new Date(x.d+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span></div>`).join('')}
-async function loadUsage(){$('kpis').innerHTML='<div class="stat"><b>…</b><span>Loading</span></div>';
+async function loadUsage(){renderMyUsage();if(!me||!isAdmin)return;$('kpis').innerHTML='<div class="stat"><b>…</b><span>Loading</span></div>';
   const {data,error}=await sb.rpc('lh_usage');if(error){$('kpis').innerHTML=`<div class="stat"><b>—</b><span>${esc(friendly(error))}</span></div>`;return}
   $('kpis').innerHTML=[[data.total,'Total accounts'],[data.today,'Signed in today'],[data.now,'Using it right now'],[data.week,'New accounts this week'],[data.searches,'Searches today'],[data.emails??0,'Emails sent today']]
     .map(([v,l])=>`<div class="stat"><b>${(+v).toLocaleString()}</b><span>${l}</span></div>`).join('');
@@ -1841,13 +2232,207 @@ async function loadUsage(){$('kpis').innerHTML='<div class="stat"><b>…</b><spa
 $('usRefresh').onclick=loadUsage;
 
 // ---- usage hooks ----
-$('go').addEventListener('click',()=>track('search'));
 $('lkGo').addEventListener('click',()=>track('lookup'));
 $('xlsx').addEventListener('click',()=>track('export'));$('csv').addEventListener('click',()=>track('export'));
 
+// ===== Guests, plans and subscriptions (limits are kept on the server: lh-api + database) =====
+let GID=null;try{GID=localStorage.getItem('lhGuestId');if(!GID||!/^[0-9a-f-]{36}$/i.test(GID)){GID=crypto.randomUUID();localStorage.setItem('lhGuestId',GID)}}catch(e){GID=null}
+async function api(op,extra={}){
+  const h={'Content-Type':'application/json',apikey:SB_KEY};
+  if(sb){const {data}=await sb.auth.getSession();if(data&&data.session)h.Authorization='Bearer '+data.session.access_token}
+  const r=await fetch(LH_API,{method:'POST',headers:h,body:JSON.stringify({op,gid:GID,...extra})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok&&!j.code)throw new Error(j.error||('Server answered '+r.status));
+  return j;}
+const fdt=d=>d?new Date(d).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'—';
+const money2=v=>v==null?'':'$'+(+v).toLocaleString('en-US',{minimumFractionDigits:+v%1?2:0,maximumFractionDigits:2});
+const daysLeft=S=>S&&S.expires_at?Math.max(0,Math.ceil((new Date(S.expires_at)-Date.now())/86400000)):null;
+function liveStatus(S){if(!S)return 'free';if(S.status==='active'||S.status==='expiring'){const d=daysLeft(S);if(d===0&&new Date(S.expires_at)<=Date.now())return 'expired';return d<=7?'expiring':'active'}return S.status}
+const STXT={free:'Free',active:'Active',expiring:'Expiring soon',expired:'Expired'};
+
+// sign-in dialog (guests can close it and keep browsing)
+function showAuth(why,mode){capInit();$('aLoading').hidden=true;$('aForms').hidden=false;
+  $('aWhy').textContent=why||'';$('aWhy').hidden=!why;tab(mode==='up');$('auth').hidden=false;
+  setTimeout(()=>{const f=mode==='up'?$('upName'):$('inEmail');if(f)f.focus()},50)}
+window.lhShowAuth=showAuth;
+$('aClose').onclick=()=>{$('auth').hidden=true;PENDING_VIEW=null};
+$('auth').addEventListener('click',e=>{if(e.target.id==='auth'){$('auth').hidden=true;PENDING_VIEW=null}});
+$('signInBtn').onclick=()=>showAuth('');
+$('subBtn').onclick=()=>showView('subView');
+
+// guests: free look ups counted on the server
+async function guestHello(){if(me)return;try{const j=await api('hello');if(j.guest){GUEST={used:j.used,limit:j.limit};paintCounts()}}catch(e){}}
+function paintCounts(){const g=$('gCount'),u=$('uCount');
+  if(!me){u.hidden=true;$('fQuota').hidden=true;if(!GUEST){g.hidden=true;return}
+    const left=Math.max(0,GUEST.limit-GUEST.used);g.hidden=false;g.classList.toggle('out',!left);
+    const dots=`<span class="gdots" aria-hidden="true">${Array.from({length:GUEST.limit},(_,i)=>`<i class="${i<GUEST.used?'u':''}"></i>`).join('')}</span>`;
+    g.innerHTML=left?`${dots}<span>Free look ups: <b>${GUEST.used} of ${GUEST.limit} used</b> · <b>${left} left</b></span><button type="button" class="glink" data-auth>Sign in for unlimited look ups</button>`
+      :`${dots}<span>You have used all <b>${GUEST.limit} free look ups</b>.</span><button type="button" class="glink" data-auth>Sign in or create a free account to keep searching</button>`;
+    g.querySelector('[data-auth]').onclick=()=>showAuth(left?'':`You have used your ${GUEST.limit} free look ups.`,left?'':'up');
+    if(!$('adminView').hidden)renderMyUsage();return}
+  g.hidden=true;u.hidden=false;const S=SUB;const fq=$('fQuota');fq.hidden=!S;if(S){fq.innerHTML=S.limit==null?'Lead searches today: <b>unlimited</b>':`Lead searches today: <b>${S.remaining} of ${S.limit}</b> left`;fq.classList.toggle('out',S.limit!=null&&!S.remaining);fq.title='Resets at midnight New York time. Click for your plan.';fq.onclick=()=>showView('subView')}
+  u.innerHTML=`<span class="ucount">✓ Unlimited look ups${S?` · Lead searches today: ${S.limit==null?'unlimited':`<b>${S.remaining}</b> of ${S.limit} left`}`:''}</span>`}
+
+// signed-in: subscription + ticket
+let subT=null;
+async function loadSub(){if(!me)return;
+  try{const j=await api('hello');if(j.ticket)TK.u=j.ticket;if(j.sub)SUB=j.sub}catch(e){
+    try{const {data}=await sb.rpc('lh_my_sub');if(data)SUB=data}catch(_){}}
+  paintSub();clearTimeout(subT);subT=setTimeout(loadSub,10*60000);}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&me)loadSub()});
+function paintSub(){paintCounts();
+  const st=liveStatus(SUB),d=daysLeft(SUB),warn=me&&(st==='expiring'||st==='expired');
+  [$('subDot'),$('whoDot')].forEach(x=>{x.hidden=!warn;x.textContent=st==='expiring'?String(d):'!'});
+  $('subBtnTxt').textContent=SUB?SUB.plan_name:'My plan';
+  const tip=st==='expiring'?`Your ${SUB.plan_name} plan expires in ${d} day${d===1?'':'s'}`:st==='expired'?`Your ${SUB.expired_plan||''} plan has expired`:'Subscription details';
+  $('subBtn').title=tip;$('wmSub').classList.toggle('wm-warn',!!warn);$('wmSub').lastChild.textContent=warn?(st==='expiring'?`Subscription · ${d} day${d===1?'':'s'} left`:'Subscription expired'):'Subscription details';
+  if(me&&SUB){$('acType').textContent=(isAdmin?'Admin · ':'')+SUB.plan_name+' plan'}
+  const b=$('subBanner');let dis='';try{dis=sessionStorage.getItem('lhBanner')||''}catch(e){}
+  const key=st+':'+(SUB&&SUB.expires_at);
+  if(warn&&dis!==key){b.hidden=false;b.innerHTML=`<div class="swarn${st==='expired'?' exp':''}"><span>${st==='expiring'?`⚠ Your <b>${esc(SUB.plan_name)}</b> plan expires in <b>${d} day${d===1?'':'s'}</b> (${fdt(SUB.expires_at)}). Renew to keep your lead searches.`:`⚠ Your <b>${esc(SUB.expired_plan||'paid')}</b> plan expired on ${fdt(SUB.expires_at)}. You are on Free now (${SUB.limit==null?'unlimited':SUB.limit} lead searches a day).`}</span><span class="rowbtns" style="margin:0"><button class="primary sm" data-renew>Renew</button><button class="ghost sm" data-hide>Hide</button></span></div>`;
+    b.querySelector('[data-renew]').onclick=()=>showView('plansView');b.querySelector('[data-hide]').onclick=()=>{try{sessionStorage.setItem('lhBanner',key)}catch(e){}b.hidden=true}}
+  else b.hidden=true;
+  if(!$('subView').hidden)renderSubView();if(!$('userView').hidden)renderUser();if(!$('adminView').hidden)renderMyUsage()}
+setInterval(()=>{if(me&&SUB&&SUB.expires_at)paintSub()},60*60000); // days left move on even without reloading
+
+function subHTML(S){
+  if(!S)return '<div class="panel fwait">Could not load your subscription. Check your internet and press Refresh.</div>';
+  const st=liveStatus(S),d=daysLeft(S),paid=st==='active'||st==='expiring';
+  const lim=S.limit==null?'Unlimited':S.limit,rem=S.limit==null?'Unlimited':S.remaining,pct=S.limit?Math.min(100,S.used/S.limit*100):0;
+  const reset=new Date(S.resets_at),hrs=Math.max(0,(reset-Date.now())/3600000);
+  const stat=(v,l,x='')=>`<div class="stat"><b>${v}</b><span>${l}</span>${x}</div>`;
+  let warn='';
+  if(st==='expiring')warn=`<div class="swarn"><span>⚠ Your plan expires in <b>${d} day${d===1?'':'s'}</b>, on ${fdt(S.expires_at)}.</span><button class="primary sm" data-plans>Renew now</button></div>`;
+  if(st==='expired')warn=`<div class="swarn exp"><span>⚠ Your <b>${esc(S.expired_plan||'')}</b> plan expired on ${fdt(S.expires_at)}. You are back on the Free plan.</span><button class="primary sm" data-plans>Renew plan</button></div>`;
+  if(S.pending)warn+=`<div class="swarn pend"><span>⏳ You asked for <b>${esc(S.pending.plan_name)}</b> (${S.pending.billing==='year'?'yearly':'monthly'}) on ${fdt(S.pending.created_at)}. Zulu Logistics will activate it when your payment is received.</span><button class="ghost sm" data-cancelreq>Cancel request</button></div>`;
+  return `<div class="subhero"><div><span class="spill ${st}">${STXT[st]}</span><h3 style="margin-top:8px">${esc(S.plan_name)} plan</h3><p>${paid?`${S.billing==='year'?'Yearly':S.billing==='month'?'Monthly':'Custom'} subscription · ${d} day${d===1?'':'s'} left`:st==='expired'?'Renew to get your lead searches back':'Free account · upgrade any time for more lead searches'}</p></div>
+    <div class="rowbtns" style="margin:0"><button class="primary" data-plans>${paid?'Renew or upgrade':'See plans'}</button></div></div>
+  ${warn}
+  <div class="sgrid">
+    ${stat(esc(S.plan_name),'Current plan')}
+    ${stat(lim,'Lead searches allowed per day')}
+    ${stat(S.used,'Used today',S.limit?`<div class="sbar"><i style="width:${pct}%"></i></div>`:'')}
+    ${stat(rem,'Remaining today')}
+    ${stat(S.starts_at&&paid?fdt(S.starts_at):'—','Subscription start date')}
+    ${stat(S.expires_at?fdt(S.expires_at):'No end date','Subscription expiry date')}
+    ${stat(paid?d:st==='expired'?0:'—','Remaining subscription days')}
+    ${stat(`<span class="spill ${st}">${STXT[st]}</span>`,'Current status')}
+  </div>
+  <div class="plnote">Look ups are <b>unlimited</b> for every signed-in account. Lead searches (Find New Carriers) start again every day at midnight New York time, in about ${hrs<1?Math.round(hrs*60)+' minutes':Math.round(hrs)+' hours'}.</div>`}
+function wireSub(el){el.querySelectorAll('[data-plans]').forEach(b=>b.onclick=()=>showView('plansView'));
+  el.querySelectorAll('[data-cancelreq]').forEach(b=>b.onclick=async()=>{b.disabled=true;const {data,error}=await sb.rpc('lh_cancel_request');if(error){b.disabled=false;return toast(esc(friendly(error)))}SUB=data;paintSub();toast('Request cancelled')})}
+function renderSubView(){$('subBody').innerHTML=subHTML(SUB);wireSub($('subBody'))}
+$('subRefresh').onclick=()=>loadSub().then(()=>{renderSubView();toast('Updated')});
+function renderMyUsage(){const el=$('myUsage');
+  if(!me){const G=GUEST||{used:0,limit:5},left=Math.max(0,G.limit-G.used);
+    el.innerHTML=`<div class="lhead"><div><h2>Your usage</h2><p>You are not signed in. Guests get ${G.limit} free carrier look ups.</p></div></div>
+    <div class="sgrid">${[[G.limit,'Free look ups'],[G.used,'Used'],[left,'Left'],['Unlimited','Look ups with a free account']].map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('')}</div>
+    <div class="plnote">With a free account: unlimited look ups and 5 new-authority lead searches a day. <button class="primary sm" data-auth style="margin-left:8px">Sign in or create account</button></div>`;
+    el.querySelector('[data-auth]').onclick=()=>showAuth('','up');return}
+  el.innerHTML=`<div class="lhead"><div><h2>Your plan and usage</h2><p>Only you see this part.</p></div></div>`+subHTML(SUB);wireSub(el)}
+
+// plans
+async function getPlans(force){if(PLANS&&!force)return PLANS;const {data,error}=await sb.rpc('lh_plans_list');if(error)throw error;PLANS=data;return data}
+let BILL='month';
+async function renderPlans(el,o){el.innerHTML='<div class="panel fwait">Loading plans…</div>';
+  let P;try{P=await getPlans(true)}catch(e){el.innerHTML=`<div class="panel fwait">Could not load plans. ${esc(friendly(e))}</div>`;return}
+  const st=liveStatus(SUB),paid=st==='active'||st==='expiring',curId=me&&SUB?(paid?SUB.plan_id:'free'):null;
+  const sold=P.plans.filter(p=>p.id!=='free'),hasYear=sold.some(p=>p.price_year!=null),hasMonth=sold.some(p=>p.price_month!=null);
+  if(BILL==='year'&&!hasYear)BILL='month';if(BILL==='month'&&!hasMonth&&hasYear)BILL='year';
+  const nm=me?((me.user_metadata&&me.user_metadata.full_name)||'').split(' ')[0]:'';
+  const card=p=>{const free=p.id==='free',price=free?0:(BILL==='year'?p.price_year:p.price_month),other=BILL==='year'?p.price_month:p.price_year;
+    const cur=p.id===curId,can=!free&&price!=null;
+    const save=!free&&p.price_month&&p.price_year&&p.price_year<p.price_month*12?Math.round((1-p.price_year/(p.price_month*12))*100):0;
+    const valid=free?'No end date':BILL==='year'?'1 year (365 days)':'1 month (30 days)';
+    let btn;
+    if(!me)btn=`<button class="${free?'ghost':'primary'} pbtn" data-signin>${free?'Create free account':'Sign in to choose'}</button>`;
+    else if(free)btn=`<button class="ghost pbtn" disabled>${cur?'Your current plan':'Included with every account'}</button>`;
+    else if(!can)btn=`<button class="ghost pbtn" disabled>Not sold ${BILL==='year'?'yearly':'monthly'}</button>`;
+    else if(SUB&&SUB.pending&&SUB.pending.plan_id===p.id&&SUB.pending.billing===BILL)btn=`<button class="ghost pbtn" disabled>Request sent · waiting for payment</button>`;
+    else btn=`<button class="primary pbtn" data-pick="${esc(p.id)}">${cur?(st==='expiring'?'Renew '+esc(p.name):'Extend '+esc(p.name)):(st==='expired'&&SUB.expired_plan===p.name?'Renew '+esc(p.name):'Choose '+esc(p.name))}</button>`;
+    return `<div class="plan${p.highlight?' hl':''}${cur?' cur':''}">${cur?`<span class="ptag">Your plan${st==='expiring'?' · '+daysLeft(SUB)+' days left':''}</span>`:p.highlight?'<span class="ptag">Most popular</span>':''}
+      <h3>${esc(p.name)}</h3><div class="tl">${esc(p.tagline||'')}</div>
+      <div class="price">${free?'$0':price==null?'—':money2(price)}<small>${free?'forever':price==null?'':BILL==='year'?'/ year':'/ month'}</small></div>
+      <div class="alt">${!free&&other!=null?`or ${money2(other)} ${BILL==='year'?'/ month':'/ year'}`:''}${save&&BILL==='year'?` · save ${save}%`:''}</div>
+      <div class="lim"><div><b>${p.searches_per_day==null?'Unlimited':p.searches_per_day}</b><span>Lead searches / day</span></div><div><b>Unlimited</b><span>Look ups</span></div><div style="grid-column:1/-1"><b>${valid}</b><span>Validity</span></div></div>
+      <ul>${(p.features||[]).map(f=>`<li>${esc(f)}</li>`).join('')}</ul>
+      ${(p.benefits||[]).length?`<ul class="ben">${p.benefits.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`:''}
+      ${btn}</div>`};
+  el.innerHTML=`<div class="plwrap"><div class="plhead"><h2>${o.welcome&&nm?`Welcome, ${esc(nm)}! `:''}${o.welcome?'Here is what each plan gives you':'Subscription plans'}</h2>
+    <p>${o.note?esc(o.note)+' ':''}Look ups are always unlimited with an account. Plans add more new-authority lead searches each day. ${o.welcome?'You do not have to buy anything: close this page to go to your dashboard.':''}</p>
+    ${hasYear&&hasMonth?`<div class="bill" role="tablist"><button type="button" data-b="month" class="${BILL==='month'?'on':''}">Monthly</button><button type="button" data-b="year" class="${BILL==='year'?'on':''}">Yearly</button></div>`:''}</div>
+    ${me&&SUB?`<div class="plnote" style="margin:0 0 18px"><b>Your plan now:</b> ${esc(SUB.plan_name)} · <span class="spill ${st}">${STXT[st]}</span> · lead searches today ${SUB.limit==null?'unlimited':`${SUB.remaining} of ${SUB.limit} left`}${SUB.expires_at&&paid?` · ends ${fdt(SUB.expires_at)}`:''} <a data-mysub style="margin-left:6px;cursor:pointer">Subscription details</a></div>`:''}
+    <div class="plgrid">${P.plans.map(card).join('')}</div>
+    ${sold.length?'':'<div class="plempty" style="margin-top:18px">Paid plans with more lead searches are being set up by Zulu Logistics and will show here as soon as they are ready.</div>'}
+    ${P.pay_info||P.contact?`<div class="plnote"><h4>How to pay</h4>${P.pay_info?`<pre>${esc(P.pay_info)}</pre>`:''}${P.contact?`<p style="margin:8px 0 0">${esc(P.contact)}</p>`:''}<p class="muted" style="margin:8px 0 0;font-size:13px">After you choose a plan, Zulu Logistics activates it as soon as your payment is received. You will see it here and under Subscription details.</p></div>`:''}</div>`;
+  el.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{BILL=b.dataset.b;renderPlans(el,o)});
+  el.querySelectorAll('[data-signin]').forEach(b=>b.onclick=()=>{if(o.close)o.close();showAuth('',b.textContent.startsWith('Create')?'up':'')});
+  el.querySelectorAll('[data-mysub]').forEach(b=>b.onclick=()=>{if(o.close)o.close();showView('subView')});
+  el.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>pickPlan(P.plans.find(x=>x.id===b.dataset.pick),BILL,()=>renderPlans(el,o)))}
+function openPlans(welcome,note){$('plansOvl').hidden=false;document.body.style.overflow='hidden';
+  renderPlans($('plansOvlBody'),{welcome,note,close:closePlans});setTimeout(()=>$('plansX').focus(),60)}
+function closePlans(){$('plansOvl').hidden=true;document.body.style.overflow=''}
+$('plansX').onclick=closePlans;
+let REQ=null;
+function pickPlan(p,bill,done){if(!p)return;REQ={p,bill,done};const price=bill==='year'?p.price_year:p.price_month;
+  $('reqTitle').textContent=`Choose ${p.name}`;
+  $('reqSum').innerHTML=`<b>${esc(p.name)}</b> · ${bill==='year'?'Yearly':'Monthly'} · <b>${money2(price)}</b> ${bill==='year'?'per year':'per month'}<br>${p.searches_per_day==null?'Unlimited':p.searches_per_day} lead searches a day · unlimited look ups · valid ${bill==='year'?'1 year':'1 month'} from activation`;
+  const P=PLANS||{};$('reqPay').innerHTML=`<h4>How to pay</h4>${P.pay_info?`<pre>${esc(P.pay_info)}</pre>`:'<p style="margin:0">Zulu Logistics will contact you at <b>'+esc(me.email)+'</b> with payment details.</p>'}${P.contact?`<p style="margin:8px 0 0">${esc(P.contact)}</p>`:''}`;
+  $('reqMsg').value='';$('reqErr').textContent='';$('reqOk').disabled=false;$('reqModal').hidden=false}
+$('reqOk').onclick=async()=>{if(!REQ)return;$('reqOk').disabled=true;$('reqErr').textContent='';
+  if(!await ensureSession()){$('reqOk').disabled=false;return}
+  const {data,error}=await sb.rpc('lh_request_plan',{p_plan:REQ.p.id,p_billing:REQ.bill,p_message:$('reqMsg').value.trim()});
+  $('reqOk').disabled=false;if(error){$('reqErr').textContent=friendly(error);return}
+  SUB=data;paintSub();$('reqModal').hidden=true;toast(`<b>Request sent.</b> ${esc(REQ.p.name)} will be activated when your payment is received.`);if(REQ.done)REQ.done()};
+
+// user details page
+function renderUser(){if(!me)return;const u=me,md=u.user_metadata||{},nm=md.full_name||u.email.split('@')[0];
+  const face=md.avatar_url?`<img src="${esc(md.avatar_url)}" alt="">`:esc(ini(nm));$('uAv').innerHTML=face;
+  $('uName').textContent=nm;$('uName2').textContent=nm;$('uMail').textContent=u.email;$('uMail2').textContent=u.email;
+  $('uType').textContent=(isAdmin?'Admin · ':'')+(SUB?SUB.plan_name+' plan':'Free');$('uSince').textContent=fdt(u.created_at);
+  $('uLast').textContent=u.last_sign_in_at?when(new Date(u.last_sign_in_at).getTime()):'—';
+  gStatus().then(g=>{$('uGmail').textContent=g&&g.connected?g.gmail:'Not connected'}).catch(()=>{});
+  const S=SUB,st=liveStatus(S),d=daysLeft(S),paid=st==='active'||st==='expiring';
+  $('uSub').innerHTML=S?`<div class="brow"><span>Plan</span><b>${esc(S.plan_name)}</b></div>
+    <div class="brow"><span>Status</span><b><span class="spill ${st}">${STXT[st]}</span></b></div>
+    <div class="brow"><span>Lead searches today</span><b>${S.limit==null?'Unlimited':`${S.used} used · ${S.remaining} of ${S.limit} left`}</b></div>
+    <div class="brow"><span>Look ups</span><b>Unlimited</b></div>
+    <div class="brow"><span>Start date</span><b>${paid&&S.starts_at?fdt(S.starts_at):'—'}</b></div>
+    <div class="brow"><span>Expiry date</span><b>${S.expires_at?fdt(S.expires_at):'No end date'}</b></div>
+    <div class="brow"><span>Days remaining</span><b>${paid?d:'—'}</b></div>
+    ${S.pending?`<div class="brow"><span>Waiting for payment</span><b>${esc(S.pending.plan_name)} (${S.pending.billing==='year'?'yearly':'monthly'})</b></div>`:''}
+    <div class="rowbtns"><button class="primary sm" data-go="subView">Subscription details</button><button class="ghost sm" data-go="plansView">${paid?'Renew or upgrade':'See plans'}</button></div>`:'<p class="muted">Could not load your subscription.</p>';
+  $('uSub').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>showView(b.dataset.go))}
+$('uEdit').onclick=()=>showView('accountView');
+
+window.lhShowView=showView;window.lhOpenPlans=openPlans;window.lhClosePlans=closePlans;
+// called by the search and look up code (first script)
+window.LH={
+  async renew(){if(!me)return false;try{const j=await api('hello');if(j.ticket){TK.u=j.ticket;if(j.sub){SUB=j.sub;paintSub()}return true}}catch(e){}return false},
+  async startLookup(){if(!sb)return false;
+    try{const j=await api('lookup');
+      if(j.ok){if(me)TK.u=j.ticket;else{TK.g=j.ticket;GUEST={used:j.used,limit:j.limit};paintCounts();
+        // that was the last free look up: let the result show, then open sign-in (it can be closed to keep reading)
+        if(j.used>=j.limit)setTimeout(()=>{if(!me&&$('auth').hidden)showAuth(`That was your last free look up (${j.limit} of ${j.limit}). Sign in or create a free account to keep looking up carriers. Look ups are unlimited with an account.`,'up')},8000)}
+        return true}
+      if(j.code==='limit'){GUEST={used:j.used,limit:j.limit};paintCounts();$('lookupOut').innerHTML='';
+        showAuth(`You have used your ${j.limit} free look ups. Sign in or create a free account to keep looking up carriers. Look ups are unlimited with an account.`,'up');return false}
+      $('lookupOut').innerHTML=`<p style="color:#b42318">${esc(j.error||'Could not start the look up.')}</p>`;return false}
+    catch(e){$('lookupOut').innerHTML='<p style="color:#b42318">Could not reach Leads Hunter. Check your internet and try again.</p>';return false}},
+  async startSearch(f,t){if(!me){PENDING_VIEW='findView';showAuth(MEMBERS_ONLY.findView);return false}
+    try{const j=await api('search',{f,t});
+      if(j.ok){TK.s=j.ticket;TK.u=j.uticket;SUB=j.sub;paintSub();track('search');return true}
+      if(j.code==='limit'){SUB=j.sub;paintSub();const S=SUB;
+        status(`You have used today's ${S.limit} lead search${S.limit===1?'':'es'} on the ${S.plan_name} plan. They start again at midnight New York time. Look ups are still unlimited.`,true);
+        openPlans(false,`You have used all ${S.limit} lead searches for today.`);return false}
+      if(j.code==='login'){expired();return false}
+      status(j.error||'Could not start the search.',true);return false}
+    catch(e){status('Could not start the search: '+e.message,true);return false}}
+};
+
 // ---- start ----
 function start(){
-  if(!window.supabase){$('aLoading').textContent='Could not load sign-in. Check your internet and refresh the page.';return}
+  if(!window.supabase){$('aLoading').textContent='Could not load sign-in. Check your internet and refresh the page.';$('lookupOut').innerHTML='<p style="color:#b42318">Leads Hunter could not load. Check your internet and refresh the page.</p>';return}
   sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
   let first=true;
   sb.auth.onAuthStateChange((ev,session)=>{

@@ -7,6 +7,7 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 const AREAS: Record<string, string> = {
   NUS: "U.S.", R1X: "New England", R1Y: "Central Atlantic", R1Z: "Lower Atlantic",
   R20: "Midwest", R30: "Gulf Coast", R40: "Rocky Mountain", R5XCA: "West Coast (not CA)", SCA: "California",
+  R10: "East Coast", R50: "West Coast", // whole-coast averages for the "Diesel by region" cards (Dec 2026)
 };
 const CORS = {
   "Access-Control-Allow-Origin": "*",
